@@ -403,7 +403,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
   const reserved = ["inicio", "como", "gana", "orden", "pedimos", "preguntas", "sumate"];
   let shop = "Tu tienda";
   if (/^[a-z0-9][a-z0-9-]{1,38}$/.test(slug) && !reserved.includes(slug)) {
-    shop = slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const names = { compumarket: "CompuMarket", sercoplus: "Sercoplus", "gaming-world": "Gaming World", "gamingworld": "Gaming World", peruimporta: "Peruimporta" };
+    shop = names[slug] || slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
     $("hello").textContent = "Propuesta para " + shop;
   }
 
