@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIABot · qué lee LIA de tu tienda y cómo pedir la baja</title>
+<meta name="description" content="LIABot lee una vez al día el catálogo público de tiendas de tecnología en Perú para mostrar sus precios con enlace a su web. Así funciona y así se pide la baja.">
+<link rel="canonical" href="https://stefo1005.github.io/lia/bot/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffaf7,#120d0b);--ink:light-dark(#141110,#f7efe9);--soft:light-dark(#625a54,#b9aca3);
+  --acc:#ff4a1c;--acc-ink:light-dark(#c92f08,#ff7a55);--line:light-dark(#ece4de,#2d2420);
+  --card:light-dark(#ffffff,#1c1512);--chip:light-dark(#fff0ea,#2a1510)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 22px 72px}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:28px;margin:40px 0 12px}
+p{margin:0 0 14px}
+.lead{font-size:19px;color:var(--soft);margin-top:14px}
+.tag{display:inline-block;background:var(--chip);color:var(--acc-ink);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;margin-bottom:16px}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--chip);padding:2px 6px;border-radius:6px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin:6px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin-top:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:620px){.cols{grid-template-columns:1fr}}
+.cols h3{margin:0 0 8px;font-size:17px}
+a{color:var(--acc-ink)}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px;margin-top:6px}
+footer{color:var(--soft);font-size:14px;margin-top:48px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">LIABot</span>
+  <h1>Qué lee LIA de tu tienda</h1>
+  <p class="lead">LIA es una asistente que ayuda a personas en Perú a elegir laptops y celulares. Para decirles dónde está cada equipo y a qué precio, LIABot lee una vez al día el catálogo que tu tienda ya publica, y manda al comprador a tu web para que compre ahí.</p>
+
+  <h2>Cómo se ve en tus registros</h2>
+  <pre>User-Agent: LIABot/0.1 (+https://stefo1005.github.io/lia/bot/)</pre>
+
+  <div class="cols">
+    <div class="box"><h3>Lo que lee</h3>
+      <ul>
+        <li>Solo el catálogo en formato de datos que tu plataforma ya publica (<code>/products.json</code> en Shopify, la Store API en WooCommerce).</li>
+        <li>Nombre del producto, precio, stock, especificaciones y el enlace a la ficha.</li>
+        <li>Solo laptops y celulares. Lo demás se descarta.</li>
+      </ul>
+    </div>
+    <div class="box"><h3>Lo que no hace</h3>
+      <ul>
+        <li>No copia fotos ni textos de tu web, no toca el carrito ni el checkout.</li>
+        <li>No lee datos de clientes ni nada detrás de un inicio de sesión.</li>
+        <li>No se hace pasar por un navegador: siempre dice que es LIABot.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Reglas que se cumple solo</h2>
+  <ul>
+    <li>Respeta tu <code>robots.txt</code>. Si no lo puede leer por un error de tu servidor, no lee nada.</li>
+    <li>Una sola visita al día, con al menos 3 segundos entre cada pedido.</li>
+    <li>Si tu web responde 429 o 503, se detiene en ese momento y no insiste.</li>
+    <li>Al comprador le muestra que el precio fue leído de tu web y que lo confirme ahí antes de pagar.</li>
+  </ul>
+
+  <h2>Para que LIABot no lea tu tienda</h2>
+  <p>Cualquiera de estas dos opciones basta. La baja se aplica el mismo día y se borran tus productos de LIA.</p>
+  <pre>User-agent: LIABot
+Disallow: /</pre>
+  <p>O pídelo directamente, sin tener que explicar el motivo:</p>
+  <a class="btn" href="https://github.com/Stefo1005/lia/issues/new?title=Baja%20de%20LIABot&amp;body=Tienda%3A%20%0AWeb%3A%20" target="_blank" rel="noopener">Pedir la baja</a>
+
+  <h2>¿Prefieres que salga mejor?</h2>
+  <p>Si tu tienda comparte su feed con LIA, sus fichas salen completas (garantía, cuotas, envío) y con el sello de tienda asociada en vez de "precio leído de su web". <a href="../tiendas/">Así funciona para tiendas</a>.</p>
+
+  <footer>LIA · piloto en Lima, Perú · <a href="../">Probar LIA</a></footer>
+</main>
+</body>
+</html>

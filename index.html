@@ -453,6 +453,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
         <div class="price">${esc(o.price)}</div>
         <div class="sub">en <b>${esc(o.merchant)}</b> · ${esc(o.stock)} · ${esc(seen(o.seen_at))}</div>
         ${o.price_note ? `<div class="sub note">${esc(o.price_note)}</div>` : ""}
+        ${o.source_note ? `<div class="sub note">${esc(o.source_note)}</div>` : ""}
         ${o.monthly ? `<div class="sub">💳 ${esc(o.monthly)}</div>` : ""}
         ${o.total ? `<div class="sub">📦 ${esc(o.total)}</div>` : ""}
       </div><a class="go" href="${esc(goUrl(o.url))}" target="_blank" rel="noopener">Ir a la tienda →</a></div>
