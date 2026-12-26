@@ -315,7 +315,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
   const API = (() => {
     const q = new URLSearchParams(location.search).get("api");
     if (q) return q.replace(/\/$/, "");
-    if (location.hostname.endsWith("github.io")) return "https://lia-api.onrender.com";
+    if (location.hostname.endsWith("github.io")) return "https://lia-api-zl2k.onrender.com";
     return location.protocol === "file:" ? "http://127.0.0.1:8000" : location.origin;
   })();
 
