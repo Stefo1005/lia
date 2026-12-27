@@ -243,6 +243,12 @@
   const errorState = (msg, retryId) => `<div class="state" role="alert">${face}<b>No pude conectarme</b><p>${esc(msg || "Revisa tu internet o inténtalo en un momento.")}</p><button class="btn primary" type="button" id="${retryId}">Reintentar</button></div>`;
   const emptyState = (title, text, extra = "") => `<div class="state">${face}<b>${esc(title)}</b><p>${esc(text)}</p>${extra}</div>`;
 
-  window.LIA = { API, base, link, esc, get, go, seen, day, soles, saved, compare, remember, actions, paintButtons, toast,
+  // Foto que publica la propia tienda: se muestra desde su web con el crédito; si no carga, se quita sin romper nada.
+  const imageUrl = (p) => (p && p.image && /^https:\/\//.test(p.image.url) ? p.image.url : null);
+  const photo = (p, cls = "") => imageUrl(p)
+    ? `<figure class="photo ${cls}"><img src="${esc(imageUrl(p))}" alt="Foto de ${esc(p.title)}" loading="lazy" decoding="async"
+        referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>${esc(p.image.credit)}</figcaption></figure>` : "";
+
+  window.LIA = { API, base, link, esc, photo, imageUrl, get, go, seen, day, soles, saved, compare, remember, actions, paintButtons, toast,
     badge, trust, peru, change, spread, coverage, fresh, stock, legend, chart, nav, fab, face, waitText, errorState, emptyState, reduce };
 })();

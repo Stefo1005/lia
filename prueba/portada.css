@@ -5,6 +5,11 @@
 .op-pic svg{width:100%;max-width:230px;height:100%;filter:drop-shadow(0 12px 14px rgba(40,15,0,.22));transition:transform .25s}
 .op:hover .op-pic svg{transform:translateY(-3px) scale(1.03)}
 .op-ill{position:absolute;right:10px;bottom:7px;font-size:10.5px;font-weight:600;color:var(--soft);opacity:.75}
+.op-pic.has-img{background:#fff;padding:6px}
+.op-img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .25s}
+.op:hover .op-img{transform:scale(1.03)}
+.op-pic.has-img>svg,.op-pic.has-img .op-fallback,.op-pic.broken .op-img,.op-pic.broken .op-credit{display:none}
+.op-pic.broken>svg,.op-pic.broken .op-fallback{display:block}
 .op-body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
 .op-body .badge{align-self:flex-start}
 .op h3{font:700 16px/1.3 "Instrument Sans",sans-serif;margin:2px 0 0}

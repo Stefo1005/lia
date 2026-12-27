@@ -80,6 +80,7 @@
     const saving = s ? `<p class="saving">Mismo modelo en ${s.stores} tiendas: de ${esc(s.min)} a ${esc(s.max)}. En <b>${esc(s.cheapest)}</b> te ahorras <b>${esc(s.diff)}</b>.</p>` : "";
     const moved = c ? `<p class="saving">${c.direction === "bajo" ? "Bajó" : "Subió"} de ${esc(c.from)} a <b style="color:var(--${c.direction === "bajo" ? "ok" : "bad"})">${esc(c.to)}</b> el ${esc(LIA.day(c.at))}.</p>` : "";
     return `<article class="pcard">
+      ${LIA.photo(p)}
       <span class="kind">${esc(p.kind)}</span>
       <h3><a href="${esc(LIA.link("producto/?id=" + encodeURIComponent(p.id)))}">${esc(p.title)}</a></h3>
       ${p.specs ? `<p class="specs">${esc(p.specs)}</p>` : ""}

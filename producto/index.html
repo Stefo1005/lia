@@ -97,6 +97,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
     main.innerHTML = `<a class="back" href="${esc(LIA.link("radar/"))}">← Volver al radar</a>
       <div class="hero-p">
         <div>
+          ${LIA.photo(p)}
           <span class="kind" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">${esc(p.kind)}${p.brand ? " · " + esc(p.brand) : ""}</span>
           <h1 style="font-size:clamp(28px,4.4vw,44px);margin-top:4px">${esc(p.title)}</h1>
           ${p.specs ? `<p class="lead">${esc(p.specs)}</p>` : ""}

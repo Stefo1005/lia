@@ -1,6 +1,7 @@
 /* Lo común a las 3 versiones de portada en prueba (/prueba/a, b, c). Datos reales del Radar.
    Reglas: una sola razón por tarjeta y con evidencia; la rebaja que anuncia la tienda se dice como tal;
-   sin fotos copiadas de las tiendas (decisión del 25/12/2026); bloques vacíos no se muestran. */
+   foto: la que publica la tienda, mostrada desde su web con crédito (decisión del 27/12/2026), o una ilustración;
+   bloques vacíos no se muestran. */
 (() => {
   const { esc, get, go, seen, link } = LIA;
 
@@ -38,6 +39,14 @@
   }
   const tint = (p) => { const [c1] = p.gaming ? ["#7c3aed"] : hue(p.brand); return `background:linear-gradient(160deg,color-mix(in srgb,${c1} 16%,var(--card)),color-mix(in srgb,${c1} 5%,var(--card)))`; };
 
+  // con foto de la tienda si la publica; si no hay o no carga, la ilustración
+  const pic = (p) => {
+    const href = esc(link("producto/?id=" + p.id)), img = LIA.imageUrl(p);
+    return img
+      ? `<a class="op-pic has-img" href="${href}" aria-hidden="true" tabindex="-1"><img class="op-img" src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('broken')">${art(p)}<span class="op-ill op-credit">${esc(p.image.credit)}</span><span class="op-ill op-fallback">Ilustración</span></a>`
+      : `<a class="op-pic" href="${href}" aria-hidden="true" tabindex="-1" style="${tint(p)}">${art(p)}<span class="op-ill">Ilustración</span></a>`;
+  };
+
   // la única razón que muestra la tarjeta, en orden de fuerza de la evidencia
   function reason(p) {
     const c = p.change, s = p.spread, a = p.best.announced;
@@ -54,7 +63,7 @@
     LIA.remember(p);
     const r = reason(p), b = p.best;
     return `<article class="op${compact ? " compact" : ""}">
-      <a class="op-pic" href="${esc(link("producto/?id=" + p.id))}" aria-hidden="true" tabindex="-1" style="${tint(p)}">${art(p)}<span class="op-ill">Ilustración</span></a>
+      ${pic(p)}
       <div class="op-body">
         ${r ? `<span class="badge ${r.cls}">${esc(r.text)}</span>` : ""}
         <h3><a href="${esc(link("producto/?id=" + p.id))}">${esc(p.title)}</a></h3>
