@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIA · Versión A + chat</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/lia.css">
+<link rel="stylesheet" href="../portada.css">
+<style>
+.top{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:end;padding-top:8px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.top h1{font-size:clamp(36px,5.4vw,58px)}
+.top h1 span{color:var(--acc-ink)}
+.searchbar{display:flex;gap:6px;align-items:center;padding:6px 6px 6px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.searchbar input{flex:1;border:0;outline:0;background:none;font-size:16px;min-height:40px}
+.searchbar button{border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;padding:10px 16px;cursor:pointer;min-height:44px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:18px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.ops{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.assist{display:grid;gap:20px;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:clamp(20px,4vw,36px);border-radius:28px;background:var(--deep);color:#f7efe9}
+.assist .face{width:72px;height:72px}
+.assist p{color:#c9bdb5;margin:8px 0 14px}
+.assist .sug{background:transparent;color:#ffb199;border-color:#5a3a2e}
+.assist .sug:hover{background:var(--acc);color:#fff}
+@media(max-width:620px){.assist{grid-template-columns:minmax(0,1fr)}}
+.final{text-align:center;padding:clamp(32px,6vw,56px) 16px;border-radius:28px;background:var(--chip)}
+.final h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
+/* el buscador de arriba se acopla abajo al bajar: LIA siempre a la mano, sin dos buscadores a la vista */
+.ask-fab{display:none}
+main.wrap{padding-bottom:110px}
+.dock{position:fixed;left:50%;bottom:calc(var(--bnav) + 10px + env(safe-area-inset-bottom,0px));z-index:45;width:min(720px,calc(100vw - 20px));
+  transform:translate(-50%,24px);opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s;
+  padding:8px;border-radius:26px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--shadow)}
+@media(min-width:761px){.dock{bottom:18px}}
+.dock.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.dock-in{display:flex;align-items:center;gap:8px}
+.dock-in .face{width:34px;height:34px;flex:none;margin-left:4px}
+.dock-in input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;min-height:44px}
+.dock-in button{flex:none;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;padding:10px 16px;min-height:44px;cursor:pointer}
+.dock .sugs{display:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 2px 2px}
+.dock .sugs::-webkit-scrollbar{display:none}
+.dock .sug{flex:none;min-height:36px;font-size:13.5px}
+.dock:focus-within .sugs{display:flex}
+</style>
+</head>
+<body class="lp" data-base="../../">
+<div class="preview-tag">A + chat · <a href="../">ver las otras</a></div>
+<main class="wrap">
+  <section class="top">
+    <div>
+      <h1>Lo que encontré <span id="when">hoy</span><br><span>en tiendas peruanas.</span></h1>
+      <p class="lead" id="lead">Precios con tienda y hora. Sin descuentos inventados.</p>
+    </div>
+    <form class="searchbar" id="search" role="search">
+      <label class="sr" for="q">¿Qué buscas?</label>
+      <input id="q" type="search" placeholder="Ej. laptop para la U hasta S/ 2,500" maxlength="300">
+      <button type="submit">Buscar con LIA</button>
+    </form>
+  </section>
+
+  <div class="tabs" role="group" aria-label="Qué mostrar" id="tabs">
+    <button class="chip" type="button" data-k="top" aria-pressed="true">Destacado</button>
+    <button class="chip" type="button" data-k="bajo" aria-pressed="false">▼ Bajaron<span class="n" data-n="bajo"></span></button>
+    <button class="chip" type="button" data-k="tiendas" aria-pressed="false">🏬 Más barato en otra tienda<span class="n" data-n="tiendas"></span></button>
+    <button class="chip" type="button" data-k="anunciada" aria-pressed="false">🏷️ Rebaja anunciada<span class="n" data-n="anunciada"></span></button>
+  </div>
+  <p class="sub wait" id="wait" aria-live="polite"></p>
+  <div class="ops" id="ops" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <p style="margin-top:14px"><a class="more" href="../../radar/">Ver todo el radar →</a></p>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>Explora por tu cuenta</h2><p>Solo te muestro lo que hay: si no tengo equipos en un rango, no lo pongo.</p></div></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="sec assist">
+    <svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ff4a1c"/><ellipse cx="15" cy="18.5" rx="2.2" ry="3" fill="#fff"/><ellipse cx="25" cy="18.5" rx="2.2" ry="3" fill="#fff"/><path d="M15.5 25.5q4.5 3 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <div>
+      <h2>¿No sabes cuál elegir? Pregúntame.</h2>
+      <p>Cuéntame para qué lo quieres y cuánto quieres gastar. Comparo, descarto lo que no te sirve y te explico por qué te recomiendo cada uno.</p>
+      <div class="sugs" id="ask"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>Por qué comparar conmigo</h2></div>
+    <div class="whys" id="why"></div>
+  </section>
+
+  <section class="sec final">
+    <h2>Antes de comprar, pregúntame.</h2>
+    <a class="btn primary" href="../../radar/">Explorar el radar</a>
+  </section>
+</main>
+<form class="dock" id="dock" role="search" aria-label="Pregúntale a LIA">
+  <div class="dock-in">
+    <svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ff4a1c"/><ellipse cx="15" cy="18.5" rx="2.2" ry="3" fill="#fff"/><ellipse cx="25" cy="18.5" rx="2.2" ry="3" fill="#fff"/><path d="M15.5 25.5q4.5 3 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <label class="sr" for="dq">Pregúntale a LIA</label>
+    <input id="dq" type="search" placeholder="Pregúntale lo que quieras" maxlength="300" enterkeyhint="send">
+    <button type="submit">Preguntar</button>
+  </div>
+  <div class="sugs" id="dsugs"></div>
+</form>
+<footer><div class="wrap">Precios leídos de la web de cada tienda, con la hora de lectura. Confírmalos en la tienda antes de pagar. Nadie paga por salir aquí.</div></footer>
+
+<script src="../../assets/lia.js"></script>
+<script src="../portada.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  LIA.nav("inicio");
+  Portada.searchTo($("search"));
+  Portada.searchTo($("dock"));
+  $("dsugs").innerHTML = Portada.askLinks();
+  // el chat aparece abajo cuando ya no se ve el buscador de arriba ni el bloque para preguntar
+  const dock = $("dock"), watch = [$("search"), document.querySelector(".assist")];
+  const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  function place() {
+    const on = !watch.some(inView) || dock.contains(document.activeElement);
+    dock.classList.toggle("on", on);
+    dock.inert = !on;
+  }
+  addEventListener("scroll", place, { passive: true });
+  addEventListener("resize", place);
+  place();
+  $("ask").innerHTML = Portada.askLinks();
+  $("why").innerHTML = Portada.why();
+  let data, tab = "top";
+
+  function paint() {
+    const list = (tab === "top" ? data.top : data.groups[tab]).slice(0, 9);
+    $("tabs").querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === tab));
+    $("ops").innerHTML = list.length ? list.map((p) => Portada.card(p, { from: "inicio-a" })).join("")
+      : LIA.emptyState("Hoy no hay nada aquí", "Leo las tiendas cada mañana. Mira otra pestaña o todo el radar.");
+  }
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b && data) { tab = b.dataset.k; paint(); } });
+
+  async function go() {
+    try {
+      data = await Portada.load((s) => ($("wait").textContent = LIA.waitText(s)));
+      $("wait").textContent = "";
+      $("when").textContent = data.when;
+      $("lead").textContent = `${data.Whence} revisé ${data.total} equipos de ${data.stores || "varias"} tiendas${data.hour ? " (lectura de las " + data.hour + ")" : ""}. Precios con tienda y hora, sin descuentos inventados.`;
+      document.querySelectorAll("[data-n]").forEach((el) => { const n = data.groups[el.dataset.n].length; el.textContent = n ? " " + n : ""; });
+      $("tiles").innerHTML = Portada.tiles(data.facets);
+      paint();
+    } catch (e) {
+      $("ops").innerHTML = LIA.errorState(null, "retry");
+      $("retry").addEventListener("click", go);
+    }
+    $("ops").setAttribute("aria-busy", "false");
+  }
+  go();
+}
+</script>
+</body>
+</html>

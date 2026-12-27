@@ -9,6 +9,35 @@
     smartphones: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="21" y="2" width="22" height="44" rx="5" fill="currentColor"/><rect x="24" y="8" width="16" height="31" rx="2" fill="#ff4a1c"/><circle cx="32" cy="42.5" r="1.6" fill="#ff4a1c"/></svg>',
   };
 
+  // Ilustración propia de cada equipo (no es foto de la tienda): forma según el tipo, color por marca,
+  // la marca y el tamaño de pantalla en la pantalla, y aspecto gamer si tiene tarjeta de video dedicada.
+  const PALETTE = [["#ff6a3d", "#ffb547"], ["#5b5bf7", "#b06cf2"], ["#0fa39a", "#5ad1b6"], ["#ef476f", "#ff9fb2"],
+    ["#1f6feb", "#58c4ff"], ["#7c4dff", "#ff5fa2"], ["#159a4b", "#9bd84a"], ["#0077b6", "#00b4d8"]];
+  const hue = (brand) => PALETTE[[...String(brand || "").toLowerCase()].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % PALETTE.length];
+  function art(p) {
+    const brand = String(p.brand || p.kind || "").slice(0, 12), [c1, c2] = p.gaming ? ["#2a0f4a", "#ff2e88"] : hue(p.brand);
+    const inch = ((p.specs || "").match(/(\d{1,2}(?:\.\d)?)"/) || [])[1], id = "g" + String(p.id).replace(/[^a-z0-9]/gi, "").slice(0, 12);
+    const grad = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
+    const wave = (x, y, w, h) => `<path d="M${x} ${y + h * .62} q${w * .25} ${-h * .3} ${w * .5} 0 t${w * .5} 0 V${y + h} H${x}z" fill="#fff" opacity=".16"/>`;
+    const label = (x, y, fs) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Sofia Sans Condensed,sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${esc(brand.toUpperCase())}</text>`;
+    if (p.category === "smartphones") {
+      const fs = Math.min(15, 86 / Math.max(brand.length, 1));
+      return `<svg viewBox="0 0 200 130" role="img" aria-label="Ilustración de celular ${esc(brand)}">${grad}
+        <g transform="rotate(9 128 66)"><rect x="104" y="8" width="54" height="112" rx="12" fill="url(#${id})"/><rect x="104" y="8" width="54" height="112" rx="12" fill="#000" opacity=".22"/>
+          <rect x="111" y="15" width="24" height="30" rx="7" fill="#1c1715"/><circle cx="117.5" cy="23" r="4.2" fill="#3b3330"/><circle cx="128.5" cy="23" r="4.2" fill="#3b3330"/><circle cx="117.5" cy="36" r="4.2" fill="#3b3330"/></g>
+        <rect x="58" y="4" width="60" height="122" rx="13" fill="#1c1715"/><rect x="62" y="8" width="52" height="114" rx="10" fill="url(#${id})"/>${wave(62, 8, 52, 114)}
+        <rect x="80" y="13" width="16" height="5" rx="2.5" fill="#1c1715"/>${label(88, 68, fs)}${inch ? `<text x="88" y="84" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-weight="600" font-size="9" fill="#fff" opacity=".85">${esc(inch)}″</text>` : ""}</svg>`;
+    }
+    const fs = Math.min(24, 190 / Math.max(brand.length, 1));
+    return `<svg viewBox="0 0 200 130" role="img" aria-label="Ilustración de laptop ${esc(brand)}${p.gaming ? " gamer" : ""}">${grad}
+      <rect x="30" y="6" width="140" height="94" rx="8" fill="#1c1715"/><rect x="36" y="12" width="128" height="82" rx="3" fill="url(#${id})"/>${wave(36, 12, 128, 82)}
+      ${p.gaming ? `<path d="M36 80 L164 52 V58 L36 86z" fill="#22e3ff" opacity=".55"/><text x="44" y="26" font-family="Instrument Sans,sans-serif" font-weight="700" font-size="8.5" fill="#fff" opacity=".9">GAMER</text>` : ""}
+      ${label(100, 56, fs)}${inch ? `<text x="100" y="72" text-anchor="middle" font-family="Instrument Sans,sans-serif" font-weight="600" font-size="10" fill="#fff" opacity=".88">${esc(inch)}″</text>` : ""}
+      <path d="M10 102 H190 L180 116 Q178 119 174 119 H26 Q22 119 20 116z" fill="#2b2421"/><rect x="86" y="102" width="28" height="3.5" rx="1.75" fill="#4a3f3a"/>
+      ${p.gaming ? `<rect x="22" y="117" width="156" height="2" rx="1" fill="#ff2e88" opacity=".8"/>` : ""}</svg>`;
+  }
+  const tint = (p) => { const [c1] = p.gaming ? ["#7c3aed"] : hue(p.brand); return `background:linear-gradient(160deg,color-mix(in srgb,${c1} 16%,var(--card)),color-mix(in srgb,${c1} 5%,var(--card)))`; };
+
   // la única razón que muestra la tarjeta, en orden de fuerza de la evidencia
   function reason(p) {
     const c = p.change, s = p.spread, a = p.best.announced;
@@ -25,7 +54,7 @@
     LIA.remember(p);
     const r = reason(p), b = p.best;
     return `<article class="op${compact ? " compact" : ""}">
-      <a class="op-pic" href="${esc(link("producto/?id=" + p.id))}" aria-hidden="true" tabindex="-1">${ICON[p.category] || ICON.laptops}<span>${esc(p.brand || p.kind)}</span></a>
+      <a class="op-pic" href="${esc(link("producto/?id=" + p.id))}" aria-hidden="true" tabindex="-1" style="${tint(p)}">${art(p)}<span class="op-ill">Ilustración</span></a>
       <div class="op-body">
         ${r ? `<span class="badge ${r.cls}">${esc(r.text)}</span>` : ""}
         <h3><a href="${esc(link("producto/?id=" + p.id))}">${esc(p.title)}</a></h3>
@@ -97,5 +126,5 @@
       when, Whence: when.charAt(0).toUpperCase() + when.slice(1), hour, coverage: all.coverage };
   }
 
-  window.Portada = { ICON, reason, card, tiles, askLinks, searchTo, why, load, ASK };
+  window.Portada = { ICON, art, reason, card, tiles, askLinks, searchTo, why, load, ASK };
 })();
