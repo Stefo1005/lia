@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Comparar equipos · LIA</title>
+<meta name="description" content="Compara hasta 3 laptops o celulares lado a lado: precio, piezas, si le corre lo que usas y lo que la tienda no informa.">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lia.css">
+<style>
+.cmp thead th a{text-decoration:none}
+.cmp thead th a:hover{text-decoration:underline}
+.cmp .rm{display:block;margin-top:6px;border:0;background:none;color:var(--soft);font-size:13px;cursor:pointer;padding:0;text-decoration:underline}
+.cmp .pp{font:800 24px/1 "Sofia Sans Condensed",sans-serif}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 10px}
+.pick select{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:600;min-height:42px}
+.wins{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:16px}
+.wins>div{padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14.5px}
+.wins b{display:block;margin-bottom:6px}
+</style>
+</head>
+<body class="lp" data-base="../">
+<main class="wrap">
+  <h1>Comparar</h1>
+  <p class="lead">Hasta 3 equipos lado a lado. Marco con ★ quién gana en cada fila y con ? lo que la tienda no informa.</p>
+  <div id="out" aria-live="polite"><div class="skel" style="margin-top:18px"></div></div>
+</main>
+
+<script src="../assets/lia.js"></script>
+<script>
+{
+  const { esc, get, go, seen, badge } = LIA;
+  const out = document.getElementById("out");
+  LIA.nav("comparar"); LIA.fab();
+  const q = new URLSearchParams(location.search);
+  if (q.get("ids")) LIA.compare.set(q.get("ids").split(",").filter((x) => /^[0-9a-f-]{36}$/i.test(x)));
+
+  const ICON = { corre_bien: "✅ Le corre bien", corre: "🟡 Le corre (calidad baja/media)", no_corre: "❌ No le corre", no_se: "❔ No lo puedo asegurar" };
+  const RANK = { corre_bien: 3, corre: 2, no_corre: 0, no_se: -1 };
+  const NUM = {   // filas donde más es mejor (se compara el atributo, no el texto)
+    "Memoria RAM": (a) => a.ram_gb, "Almacenamiento": (a) => a.storage_gb, "Batería": (a) => a.battery_mah || a.battery_wh,
+    "Cámara principal": (a) => a.main_camera_mp, "Frecuencia": (a) => a.refresh_rate_hz,
+  };
+  let products = [], sw = q.get("sw") || "";
+
+  function winners(vals, better = "max") {
+    const nums = vals.map((v) => (typeof v === "number" && !isNaN(v) ? v : null));
+    const known = nums.filter((v) => v != null);
+    if (known.length < 2 || new Set(known).size < 2) return nums.map(() => false);
+    const best = better === "max" ? Math.max(...known) : Math.min(...known);
+    return nums.map((v) => v === best);
+  }
+  const row = (label, cells, wins = []) => `<tr><th scope="row">${esc(label)}</th>${cells.map((c, i) => `<td${wins[i] ? ' class="win"' : ""}>${c}</td>`).join("")}</tr>`;
+  const group = (label) => `<tr class="group"><th colspan="${products.length + 1}" scope="rowgroup">${esc(label)}</th></tr>`;
+  const unk = (t = "No informa") => badge("unk", "? " + t);
+
+  function render() {
+    if (!products.length) {
+      out.innerHTML = LIA.emptyState("Aún no elegiste equipos", "En el Radar, en una ficha o en el chat toca “+ Comparar” en hasta 3 equipos.",
+        `<a class="btn primary" href="${esc(LIA.link("radar/"))}">Ir al radar</a>`);
+      return;
+    }
+    const P = products;
+    const mixed = new Set(P.map((p) => p.category)).size > 1;
+    const labels = [...new Set(P.flatMap((p) => p.spec_table.map((s) => s.label).concat(p.missing.filter((m) => !["Garantía", "Costo de envío"].includes(m)))))];
+    const val = (p, l) => (p.spec_table.find((s) => s.label === l) || {}).value;
+    const swList = [...new Map(P.flatMap((p) => p.compat).map((c) => [c.id, c.name])).entries()];
+    if (!sw && swList.length) {   // por defecto, el que más diferencia entre los equipos
+      const spread = (id) => new Set(P.map((p) => (p.compat.find((c) => c.id === id) || {}).level)).size;
+      sw = swList.slice().sort((a, b) => spread(b[0]) - spread(a[0]))[0][0];
+    }
+    const prices = P.map((p) => p.best.price_value);
+    const sameCur = new Set(P.map((p) => p.best.currency)).size === 1;
+    const swRow = P.map((p) => (p.compat.find((c) => c.id === sw) || null));
+
+    const body = [
+      group("Precio"),
+      row("Mejor precio", P.map((p) => `<span class="pp">${esc(p.best.price)}</span><div class="sub">en ${esc(p.best.merchant)}</div>`), sameCur ? winners(prices, "min") : []),
+      row("Leído", P.map((p) => esc(seen(p.best.seen_at)) + (p.best.freshness !== "fresh" ? " " + badge("old", "Por confirmar") : ""))),
+      row("Stock", P.map((p) => p.best.stock_code === "in_stock" ? badge("ok", "En stock") : p.best.stock_code === "out_of_stock" ? badge("bad", "Agotado") : unk("Stock"))),
+      row("Otras tiendas", P.map((p) => p.spread ? `${p.spread.stores} tiendas · hasta ${esc(p.spread.diff)} de diferencia` : p.stores > 1 ? `${p.stores} tiendas` : "Solo en 1 tienda")),
+      row("Historial", P.map((p) => LIA.coverage(p.coverage) + (p.change ? " " + LIA.change(p.change) : ""))),
+      group("Equipo"),
+      ...labels.map((l) => {
+        const f = NUM[l];
+        return row(l, P.map((p) => { const v = val(p, l); return v ? esc(v) : unk(); }), f ? winners(P.map((p) => (val(p, l) ? f(p.attributes) : null))) : []);
+      }),
+      group("Para comprar en Perú"),
+      row("Perú", P.map((p) => LIA.peru(p.best.peru))),
+      row("Garantía", P.map((p) => { const w = p.offers.find((o) => o.warranty); return w ? esc(w.warranty) + ` <span class="sub">(${esc(w.merchant)})</span>` : unk(); })),
+      row("Envío", P.map((p) => { const s = p.offers.find((o) => o.shipping); return s ? esc(s.shipping) : unk(); })),
+      row("La tienda", P.map((p) => LIA.trust(p.best.trust))),
+      row("No informa", P.map((p) => p.missing.length ? `${p.missing.length}: ${esc(p.missing.join(", "))}` : "—"), winners(P.map((p) => p.missing.length), "min")),
+    ];
+    if (swList.length) {
+      body.push(group("¿Le corre?"));
+      body.push(row(swList.find((x) => x[0] === sw)?.[1] || "", swRow.map((c) => c ? esc(ICON[c.level]) + (c.reasons.length ? `<div class="sub">${esc(c.reasons[0])}</div>` : "") : "—"),
+        winners(swRow.map((c) => (c ? RANK[c.level] : null)))));
+    }
+
+    // ventajas y sacrificios: dónde gana cada uno, en palabras
+    const wins = P.map(() => []);
+    const note = (label, arr) => arr.forEach((w, i) => w && wins[i].push(label));
+    if (sameCur) note("es el más barato", winners(prices, "min"));
+    Object.entries(NUM).forEach(([l, f]) => note(`más ${l.toLowerCase()}`, winners(P.map((p) => (val(p, l) ? f(p.attributes) : null)))));
+    note("informa más datos", winners(P.map((p) => p.missing.length), "min"));
+    if (sw) note(`mejor para ${swList.find((x) => x[0] === sw)?.[1]}`, winners(swRow.map((c) => (c ? RANK[c.level] : null))));
+
+    out.innerHTML = `
+      ${mixed ? '<div class="callout warn" style="margin-top:16px">Estás comparando una laptop con un celular: comparo lo que tienen en común.</div>' : ""}
+      ${swList.length ? `<div class="pick"><label for="sw"><b>¿Le corre…?</b></label><select id="sw">${swList.map(([id, n]) => `<option value="${esc(id)}"${id === sw ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+        ${badge("unv", "Requisitos aún no verificados")}</div>` : ""}
+      <div class="cmp-wrap"><table class="cmp">
+        <thead><tr><th scope="col"><span class="sr">Dato</span></th>${P.map((p) => `<th scope="col"><a href="${esc(LIA.link("producto/?id=" + p.id))}">${esc(p.title)}</a>
+          <a class="btn primary small" style="margin-top:8px" href="${esc(go(p.best.url, "comparar"))}" target="_blank" rel="noopener">Ir a ${esc(p.best.merchant)} →</a>
+          <button class="rm" type="button" data-rm="${esc(p.id)}">Quitar</button></th>`).join("")}</tr></thead>
+        <tbody>${body.join("")}</tbody></table></div>
+      <div class="wins">${P.map((p, i) => `<div><b>${esc(p.title)}</b>${wins[i].length ? "Gana en: " + esc(wins[i].join(", ")) + "." : "No gana en ninguna fila de esta comparación."}</div>`).join("")}</div>
+      <div class="acts">${P.length < 3 ? `<a class="btn" href="${esc(LIA.link("radar/"))}">+ Agregar otro desde el radar</a>` : ""}
+        <button class="btn" type="button" id="share">Copiar enlace de esta comparación</button></div>
+      <p class="sub" style="margin-top:14px">${LIA.legend()}</p>`;
+
+    document.getElementById("sw")?.addEventListener("change", (e) => { sw = e.target.value; render(); });
+    document.getElementById("share").addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "?ids=" + P.map((p) => p.id).join(",") + (sw ? "&sw=" + sw : "");
+      try { await navigator.clipboard.writeText(url); LIA.toast("Enlace copiado"); } catch (_) { prompt("Copia este enlace:", url); }
+    });
+    out.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => {
+      LIA.compare.toggle(b.dataset.rm); products = products.filter((p) => p.id !== b.dataset.rm); render();
+    }));
+  }
+
+  async function load() {
+    const ids = LIA.compare.ids();
+    if (!ids.length) { products = []; render(); return; }
+    const wait = document.createElement("p"); wait.className = "sub wait"; out.append(wait);
+    try {
+      const got = await Promise.all(ids.map((id) => get("/api/v1/products/" + id, { onWait: (s) => (wait.textContent = LIA.waitText(s)) }).catch((e) => {
+        if (e.status === 404) { LIA.compare.toggle(id); return null; }   // ya no existe: lo saco
+        throw e;
+      })));
+      products = got.filter(Boolean); products.forEach(LIA.remember);
+      render();
+    } catch (e) {
+      out.innerHTML = LIA.errorState(null, "retry");
+      document.getElementById("retry").addEventListener("click", load);
+    }
+  }
+  load();
+}
+</script>
+</body>
+</html>

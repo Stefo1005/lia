@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha del equipo · LIA</title>
+<meta name="description" content="Precio en cada tienda, su historial, si le corre lo que usas y lo que la tienda no informa.">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lia.css">
+<style>
+.back{display:inline-block;margin-bottom:10px;color:var(--soft);text-decoration:none;font-size:14.5px}
+.back:hover{color:var(--ink)}
+.hero-p{display:grid;gap:16px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.hero-p{grid-template-columns:minmax(0,1fr)}}
+.buybox{padding:18px;border-radius:22px;border:2px solid var(--acc);background:var(--card)}
+.buybox .price{font-size:40px}
+.verdict{margin-top:10px;font-size:15px}
+.twocol{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.twocol .sect{margin-top:0}
+.lvl-corre_bien{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))!important}
+.lvl-no_corre{border-color:color-mix(in srgb,var(--bad) 40%,var(--line))!important}
+.lvl-no_se{border-style:dashed!important}
+details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:36px;display:flex;align-items:center}
+</style>
+</head>
+<body class="lp" data-base="../">
+<main class="wrap" id="main" aria-busy="true">
+  <a class="back" href="../radar/" id="back">← Volver al radar</a>
+  <div class="skel" style="min-height:260px"></div>
+</main>
+
+<script src="../assets/lia.js"></script>
+<script>
+{
+  const { esc, get, go, seen, badge } = LIA;
+  const main = document.getElementById("main");
+  LIA.nav(""); LIA.fab();
+  const id = new URLSearchParams(location.search).get("id") || "";
+
+  const ICON = { corre_bien: "✅", corre: "🟡", no_corre: "❌", no_se: "❔" };
+  const LEVEL = { corre_bien: "Le corre bien", corre: "Le corre, en calidad baja o media", no_corre: "No le corre", no_se: "No lo puedo asegurar" };
+  const MARK = { ok: "✓", atencion: "!", problema: "✕", no_informa: "?" };
+
+  function decide(p) {
+    // ¿comprar ahora o esperar? Solo lo que el dato respalda.
+    const b = p.best, cov = p.coverage;
+    const out = [];
+    if (p.spread) out.push(`El mismo modelo está en ${p.spread.stores} tiendas: en <b>${esc(p.spread.cheapest)}</b> pagas ${esc(p.spread.diff)} menos que en la más cara.`);
+    if (p.change) out.push(p.change.direction === "bajo" ? `Bajó de ${esc(p.change.from)} a ${esc(p.change.to)} el ${esc(LIA.day(p.change.at))}.` : `Subió de ${esc(p.change.from)} a ${esc(p.change.to)} el ${esc(LIA.day(p.change.at))}.`);
+    if (p.deal && p.deal.level !== "sin_historial") out.push(`${esc(p.deal.label)}: ${esc(p.deal.reason)}`);
+    else out.push(cov.status === "sufficient" ? "Su precio no se movió de forma notable." : `Aún no puedo decirte si es buen momento: llevo ${cov.days} día${cov.days === 1 ? "" : "s"} siguiendo su precio y necesito ${cov.min_days}. Guárdalo y te muestro si cambia.`);
+    if (b.freshness !== "fresh") out.push("La última lectura ya no es reciente: confirma el precio en la tienda.");
+    return out.map((x) => `<p class="verdict">${x}</p>`).join("");
+  }
+
+  function offers(p) {
+    return p.offers.map((o, i) => `<div class="offer${i === 0 ? " best" : ""}">
+      <div><div class="p">${esc(o.price)}</div>
+        <div class="sub"><b>${esc(o.merchant)}</b> · ${esc(o.stock)} · visto el ${esc(seen(o.seen_at))}</div>
+        <div class="badges">${LIA.trust(o.trust)}${LIA.change(o.change)}${LIA.fresh(o)}${o.warranty ? badge("ok", "Garantía: " + o.warranty) : badge("unk", "? Garantía no informada")}${o.shipping ? badge("", "Envío " + o.shipping) : badge("unk", "? Envío no informado")}</div>
+        ${o.source_note ? `<div class="sub">${esc(o.source_note)}.</div>` : ""}</div>
+      <a class="btn${i === 0 ? " primary" : ""} small" href="${esc(go(o.url, "ficha"))}" target="_blank" rel="noopener">Ir →</a></div>`).join("");
+  }
+
+  function whyUnknown(p) {
+    const key = p.missing.filter((m) => ["Procesador", "Tarjeta de video", "Memoria RAM", "Sistema"].includes(m));
+    return key.length ? `La tienda no informa ${key.join(", ").toLowerCase()}, y sin ese dato no adivino.`
+      : "Falta un dato del equipo que la tienda no informa, y sin ese dato no adivino.";
+  }
+
+  function compat(p) {
+    if (!p.compat.length) return "";
+    const by = (lv) => p.compat.filter((x) => x.level === lv);
+    const known = p.compat.filter((x) => x.level !== "no_se");
+    const unknown = by("no_se");
+    const box = (x) => `<div class="lvl-${x.level}"><b>${ICON[x.level]} ${esc(x.name)}</b>${esc(LEVEL[x.level])}${x.reasons.length ? `<div class="sub">${esc(x.reasons.slice(0, 2).join(" · "))}</div>` : ""}</div>`;
+    return `<section class="sect" id="lecorre"><h2>¿Le corre? <small>${p.compat.length} juegos y programas</small></h2>
+      <p class="sub" style="margin-bottom:12px">Comparo sus piezas con los requisitos publicados de cada juego o programa. ${badge("unv", "Requisitos aún no verificados por LIA")} Es una estimación, no una prueba en el equipo.</p>
+      ${known.length ? `<div class="compat">${known.map(box).join("")}</div>` : ""}
+      ${unknown.length ? `<details${known.length ? "" : " open"}><summary>No puedo asegurar ${unknown.length}${known.length ? " más" : ""}</summary>
+        <p class="sub">${esc(whyUnknown(p))}</p>
+        <p class="sub">${esc(unknown.map((x) => x.name).join(", "))}</p></details>` : ""}
+    </section>`;
+  }
+
+  function render(p) {
+    LIA.remember(p);
+    document.title = p.title + " · LIA";
+    const b = p.best;
+    const peruItems = (b.peru.items || []).map((x) => `<li><span>${MARK[x.estado] || "·"}</span><span>${esc(x.texto)}</span></li>`).join("");
+    const series = p.series.filter((s) => s.points.length);
+    main.innerHTML = `<a class="back" href="${esc(LIA.link("radar/"))}">← Volver al radar</a>
+      <div class="hero-p">
+        <div>
+          <span class="kind" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">${esc(p.kind)}${p.brand ? " · " + esc(p.brand) : ""}</span>
+          <h1 style="font-size:clamp(28px,4.4vw,44px);margin-top:4px">${esc(p.title)}</h1>
+          ${p.specs ? `<p class="lead">${esc(p.specs)}</p>` : ""}
+          <div class="badges">${LIA.peru(b.peru)}${LIA.coverage(p.coverage)}${LIA.spread(p.spread)}</div>
+          <div class="acts">${LIA.actions(p, "ficha").replace(/<a class="btn small"[^>]*>Ver ficha<\/a>/, "")}</div>
+        </div>
+        <aside class="buybox" aria-label="Mejor precio observado">
+          <div class="sub" style="margin-top:0">Mejor precio que vi</div>
+          <div class="price">${esc(b.price)}</div>
+          <div class="sub">en <b>${esc(b.merchant)}</b> · ${esc(b.stock)} · visto el ${esc(seen(b.seen_at))}</div>
+          ${decide(p)}
+          <div class="acts"><a class="btn primary" href="${esc(go(b.url, "ficha"))}" target="_blank" rel="noopener">Ir a ${esc(b.merchant)} →</a></div>
+        </aside>
+      </div>
+
+      <section class="sect"><h2>Precio en cada tienda <small>${p.offers.length} oferta${p.offers.length === 1 ? "" : "s"}</small></h2>${offers(p)}</section>
+
+      <section class="sect"><h2>Historial de precio <small>${esc(p.coverage.text)}</small></h2>
+        ${series.length ? LIA.chart(series, { since: p.coverage.since, label: "Precio observado por tienda desde " + LIA.day(p.coverage.since) }) : '<p class="sub">Sin precios para graficar.</p>'}
+        <p class="sub">Guardo cada cambio de precio que veo al leer la tienda cada mañana. Una lectura no garantiza que el precio estuvo igual todo el día.</p>
+        <details><summary>Ver los datos</summary><ul class="ulist">${p.series.flatMap((s) => s.points.map((q) => `<li><span>·</span><span>${esc(s.merchant)}: ${esc(LIA.soles(q.price))} · ${q.now ? "hoy" : esc(seen(q.at))}</span></li>`)).join("")}</ul></details>
+      </section>
+
+      <div class="twocol" style="margin-top:18px">
+        <section class="sect"><h2>Lo que informa</h2><div class="rows">${p.spec_table.map((s) => `<div><span class="k">${esc(s.label)}</span><span>${esc(s.value)}${s.reference ? " " + badge("unv", "referencia del modelo") : ""}</span></div>`).join("")}</div></section>
+        <section class="sect"><h2>Lo que no informa</h2>
+          ${p.missing.length ? `<p class="sub" style="margin:0 0 10px">No lo invento: pregúntalo a la tienda antes de pagar.</p><div class="badges">${p.missing.map((m) => badge("unk", "? " + m)).join("")}</div>` : '<p class="sub">La tienda informa todo lo que reviso.</p>'}
+          ${peruItems ? `<h3 style="margin-top:16px;font-size:18px">Para Perú</h3><ul class="ulist" style="margin-top:6px">${peruItems}</ul>` : ""}
+        </section>
+      </div>
+
+      ${compat(p)}
+
+      ${p.variants.length ? `<section class="sect"><h2>Otras versiones</h2><ul class="ulist">${p.variants.map((v) => `<li><span>·</span><a href="${esc(LIA.link("producto/?id=" + v.id))}">${esc(v.title)}</a></li>`).join("")}</ul></section>` : ""}
+
+      <section class="sect"><h2>Antes de pagar</h2><ul class="ulist">
+        <li><span>1</span><span>Confirma en la tienda que el modelo y la versión (${esc(p.specs || p.title)}) son exactamente estos.</span></li>
+        <li><span>2</span><span>Pregunta por la garantía: quién la da (marca o tienda), cuántos meses y dónde se hace válida.</span></li>
+        <li><span>3</span><span>Pide boleta o factura y revisa el equipo al recibirlo: sellos, accesorios y número de serie.</span></li>
+        ${p.category === "laptops" ? "<li><span>4</span><span>Revisa que el teclado sea en español y si trae Windows o hay que comprarlo.</span></li>" : "<li><span>4</span><span>Revisa que sea versión global y que el IMEI esté en regla.</span></li>"}
+      </ul></section>
+      <p class="sub" style="margin-top:16px">${LIA.legend()}</p>`;
+  }
+
+  async function load() {
+    if (!/^[0-9a-f-]{36}$/i.test(id)) {
+      main.innerHTML = LIA.emptyState("No encontré ese equipo", "El enlace no es válido.", `<a class="btn" href="${LIA.esc(LIA.link("radar/"))}">Ir al radar</a>`);
+      return;
+    }
+    const note = document.createElement("p"); note.className = "sub wait"; main.append(note);
+    try {
+      render(await get("/api/v1/products/" + id, { onWait: (s) => (note.textContent = LIA.waitText(s)) }));
+    } catch (e) {
+      main.innerHTML = e.status === 404
+        ? LIA.emptyState("Ya no veo este equipo", "Puede que la tienda lo haya retirado. Si lo tenías guardado, puedes quitarlo.", `<a class="btn" href="${LIA.esc(LIA.link("radar/"))}">Ir al radar</a>`)
+        : LIA.errorState(null, "retry");
+      document.getElementById("retry")?.addEventListener("click", load);
+    }
+    main.setAttribute("aria-busy", "false");
+  }
+  load();
+}
+</script>
+</body>
+</html>

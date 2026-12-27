@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guardados · LIA</title>
+<meta name="description" content="Los equipos que guardaste, con su precio de hoy y cuánto cambió desde que los guardaste.">
+<meta name="theme-color" content="#ff4a1c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lia.css">
+<style>
+.since{margin-top:10px;font-size:14.5px}
+.since b.d{color:var(--ok)} .since b.u{color:var(--bad)}
+.target{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.target input{width:120px;min-height:40px;padding:6px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--card)}
+.reached{border:2px solid var(--ok)!important}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+</style>
+</head>
+<body class="lp" data-base="../">
+<main class="wrap">
+  <div class="head"><div>
+    <h1>Guardados</h1>
+    <p class="lead">Lo que guardaste, con el precio de hoy y cuánto cambió desde que lo guardaste. Se guarda solo en este navegador: sin cuenta y sin datos tuyos.</p>
+  </div></div>
+  <p class="sub" id="summary" aria-live="polite" style="margin:14px 0 10px"></p>
+  <div id="out"></div>
+  <div class="callout" style="margin-top:22px"><span aria-hidden="true">🔔</span><span><b>¿Avisos cuando baje?</b> Por ahora te lo muestro aquí cuando vuelvas. Los avisos por correo o WhatsApp llegarán después, y solo si tú los activas.</span></div>
+  <div class="acts"><button class="btn small" type="button" id="clear" hidden>Borrar todos mis guardados</button></div>
+</main>
+
+<script src="../assets/lia.js"></script>
+<script>
+{
+  const { esc, get, go, seen, badge, saved } = LIA;
+  const $ = (id) => document.getElementById(id);
+  LIA.nav("guardados"); LIA.fab();
+  let live = {};
+
+  function card(s) {
+    const p = live[s.id];
+    if (p === null) return `<article class="pcard"><h3>${esc(s.title)}</h3><p class="sub">Ya no lo veo en ninguna tienda. Lo guardaste a ${esc(s.price)} en ${esc(s.merchant)}.</p>
+      <div class="acts"><button class="btn small" type="button" data-save="${esc(s.id)}">Quitar</button></div></article>`;
+    if (!p) return `<article class="pcard"><h3>${esc(s.title)}</h3><div class="skel" style="min-height:80px;margin-top:10px"></div></article>`;
+    const b = p.best, now = b.price_value, then = s.price_value;
+    let since = "";
+    if (now != null && then != null && now !== then) {
+      const pct = Math.round((now - then) / then * 1000) / 10, down = now < then;
+      since = `<p class="since">Desde que lo guardaste (${esc(LIA.day(s.saved_at))}): <b class="${down ? "d" : "u"}">${down ? "▼ bajó" : "▲ subió"} ${esc(LIA.soles(Math.abs(now - then)))}</b> (${Math.abs(pct)}%).</p>`;
+    } else if (then != null) since = `<p class="since">Mismo precio que cuando lo guardaste (${esc(LIA.day(s.saved_at))}).</p>`;
+    const reached = s.target && now != null && now <= s.target;
+    return `<article class="pcard${reached ? " reached" : ""}">
+      <span class="kind">${esc(p.kind)}</span>
+      <h3><a href="${esc(LIA.link("producto/?id=" + p.id))}">${esc(p.title)}</a></h3>
+      ${p.specs ? `<p class="specs">${esc(p.specs)}</p>` : ""}
+      <div class="badges">${reached ? badge("ok", "🎯 Llegó a tu precio") : ""}${LIA.change(p.change)}${LIA.spread(p.spread)}${LIA.coverage(p.coverage)}${LIA.fresh(b)}${LIA.stock(b)}</div>
+      ${since}
+      <div class="price-row"><div><div class="price">${esc(b.price)}</div><div class="sub">en <b>${esc(b.merchant)}</b> · visto el ${esc(seen(b.seen_at))}</div></div>
+        <a class="btn primary small" href="${esc(go(b.url, "guardados"))}" target="_blank" rel="noopener">Ir a la tienda →</a></div>
+      <label class="target">🎯 Avísame aquí si llega a <span class="sr">precio objetivo en soles</span>
+        <input type="number" inputmode="numeric" min="1" step="1" placeholder="S/ objetivo" value="${s.target || ""}" data-target="${esc(s.id)}"></label>
+      <div class="acts">${LIA.actions(p, "guardados")}</div>
+    </article>`;
+  }
+
+  function render() {
+    const list = saved.list();
+    $("clear").hidden = !list.length;
+    if (!list.length) {
+      $("summary").textContent = "";
+      $("out").innerHTML = LIA.emptyState("Aún no guardaste nada", "En el Radar, en una ficha o en el chat toca “☆ Guardar”. Cuando vuelvas, aquí verás si cambió su precio.",
+        `<a class="btn primary" href="${esc(LIA.link("radar/"))}">Ir al radar</a>`);
+      return;
+    }
+    const order = (s) => { const p = live[s.id]; if (!p) return 2; return (s.target && p.best.price_value <= s.target) ? 0 : (p.best.price_value < s.price_value ? 1 : 2); };
+    $("out").innerHTML = `<div class="grid">${list.slice().sort((a, b) => order(a) - order(b)).map(card).join("")}</div>`;
+    const down = list.filter((s) => live[s.id] && live[s.id].best.price_value < s.price_value).length;
+    const hit = list.filter((s) => live[s.id] && s.target && live[s.id].best.price_value <= s.target).length;
+    $("summary").textContent = `${list.length} guardado${list.length === 1 ? "" : "s"}` + (down ? ` · ${down} bajó de precio` : "") + (hit ? ` · ${hit} llegó a tu precio` : "");
+  }
+
+  $("out").addEventListener("change", (e) => {
+    const i = e.target.closest("[data-target]"); if (!i) return;
+    saved.target(i.dataset.target, Math.round(Number(i.value)));
+    LIA.toast(i.value ? "Listo: te lo marco aquí cuando llegue a ese precio" : "Quité el precio objetivo");
+    render();
+  });
+  // quitar desde aquí: el botón de guardar ya lo hace; luego se vuelve a pintar la lista
+  $("out").addEventListener("click", (e) => { if (e.target.closest("[data-save]")) setTimeout(render, 0); });
+  $("clear").addEventListener("click", () => { if (confirm("¿Borrar todos tus guardados de este navegador?")) { saved.clear(); render(); } });
+
+  async function load() {
+    render();
+    const ids = saved.list().map((s) => s.id);
+    await Promise.all(ids.map(async (id) => {
+      try { live[id] = LIA.remember(await get("/api/v1/products/" + id, { onWait: (s) => s != null && ($("summary").textContent = LIA.waitText(s)) })); }
+      catch (e) { live[id] = e.status === 404 ? null : undefined; }
+      render();
+    }));
+  }
+  load();
+}
+</script>
+</body>
+</html>

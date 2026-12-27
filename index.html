@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/lia.css">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#fffaf7,#120d0b);--ink:light-dark(#141110,#f7efe9);--soft:light-dark(#625a54,#b9aca3);
@@ -191,10 +192,21 @@ details.more[open] summary::after{transform:rotate(180deg)}
 footer{padding-block:28px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* herramientas y radar de hoy */
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.tools a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14.5px}
+.tools a:hover{border-color:var(--ink)}
+.talking .tools{display:none}
+.card .acts{margin-top:10px}
+.today .grid{margin-top:24px}
+.today-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+nav ul .count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
+nav ul .count:empty{display:none}
+@media(max-width:760px){.talking .composer{bottom:calc(var(--bnav) + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body data-base="./">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -216,9 +228,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
       LIA
     </a>
     <ul>
+      <li><a href="radar/">Radar de precios</a></li>
+      <li><a href="comparar/">Comparar<span class="count" data-count="comparar"></span></a></li>
+      <li><a href="guardados/">Guardados<span class="count" data-count="guardados"></span></a></li>
       <li><a href="#revisa">Qué reviso</a></li>
-      <li><a href="#como">Cómo funciona</a></li>
-      <li><a href="#promesa">Mi promesa</a></li>
     </ul>
     <a class="pill" href="tiendas/">Para tiendas</a>
   </div>
@@ -239,7 +252,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
         <div><b>LIA</b><small id="status"><i></i><span>Lista para ayudarte</span></small></div>
         <button class="reset" id="reset" type="button" hidden>Nueva búsqueda</button>
       </div>
-      <div class="log" id="log" aria-live="polite"></div>
+      <div class="log" id="log"></div>
+      <p class="sr" id="announce" aria-live="polite"></p>
       <form class="composer" id="form">
         <label class="sr" for="input">Escríbele a LIA</label>
         <div class="box">
@@ -247,11 +261,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
           <button class="send" id="send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="start-sugs" id="startSugs"></div>
+        <div class="tools" aria-label="Sin chatear"><a href="radar/">📉 Radar de precios</a><a href="comparar/">⚖️ Comparar equipos</a><a href="guardados/">★ Mis guardados</a></div>
         <p class="hint"><b>Piloto:</b> leo los precios de las webs de tiendas peruanas cada mañana; confírmalos en la tienda antes de pagar. Tu mensaje pasa por IA de Anthropic (Claude) sin correos, teléfonos ni DNI, así que no escribas datos personales. No necesitas registrarte.</p>
       </form>
     </section>
   </div>
 </header>
+
+<section class="band today" id="hoy" hidden style="padding-top:0">
+  <div class="wrap">
+    <div class="today-head"><div>
+      <h2>Hoy en el radar</h2>
+      <p class="lead" style="margin-top:10px" id="todayLead">Lo que cambió en las tiendas que sigo, sin que tengas que preguntar.</p>
+    </div><a class="pill" href="radar/">Ver el radar completo</a></div>
+    <div class="grid" id="todayList"></div>
+  </div>
+</section>
 
 <section class="band" id="revisa">
   <div class="wrap">
@@ -302,6 +327,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
   </div>
 </footer>
 
+<script src="assets/lia.js"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -335,7 +361,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 
   // --------------------------------------------------------------- red
   async function call(path, body) {
-    const r = await fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
+    let r;
+    try { r = await fetch(API + path, { signal: ctl.signal, ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) }); }
+    finally { clearTimeout(timer); }
     if (!r.ok) {
       const e = new Error("http " + r.status); e.status = r.status;
       try { e.detail = (await r.json()).detail; } catch (_) {}
@@ -351,7 +380,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
       try { return await fn(); }
       catch (e) {
         if ((e.status && e.status < 500) || Date.now() - t0 > 90000) throw e;
-        onWait(); await wait(Math.min(2000 + i * 1000, 6000));
+        onWait(Math.round((Date.now() - t0) / 1000)); await wait(Math.min(2000 + i * 1000, 6000) + Math.random() * 500);
       }
     }
   }
@@ -457,6 +486,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
         ${o.monthly ? `<div class="sub">💳 ${esc(o.monthly)}</div>` : ""}
         ${o.total ? `<div class="sub">📦 ${esc(o.total)}</div>` : ""}
       </div><a class="go" href="${esc(goUrl(o.url))}" target="_blank" rel="noopener">Ir a la tienda →</a></div>
+      ${window.LIA && c.id ? `<div class="acts">${LIA.actions(LIA.remember({ id: c.id, title: c.title, category: c.category, specs: c.specs, best: { price_value: o.price_value, price: o.price, merchant: o.merchant } }), "chat")}</div>` : ""}
       <details class="more"><summary>Por qué y detalles</summary><div class="detail">
         ${c.met.length ? `<div><h5>Cumple</h5><ul>${list(c.met, "✓")}</ul></div>` : ""}
         ${c.limits.length ? `<div><h5>Ten en cuenta</h5><ul>${list(c.limits, "·")}</ul></div>` : ""}
@@ -495,7 +525,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     const b = document.createElement("div");
     b.className = "bubble";
     col.append(b);
+    b.setAttribute("aria-hidden", "true");
     await typeInto(b, data.message);
+    b.removeAttribute("aria-hidden");
+    $("announce").textContent = "LIA: " + data.message.replace(/\*/g, "") + (data.results.length ? ` Te muestro ${data.results.length} opciones.` : "");
     if (data.question) b.insertAdjacentHTML("beforeend", `<p class="question">${md(data.question)}</p>`);
     // 4. las tarjetas
     if (data.results.length) {
@@ -528,7 +561,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     scrollIntoChat(me);
     setStatus("Pensando…");
     try {
-      const data = await patient(() => talk(text), () => setStatus("Despertando… la primera vez tardo unos segundos", true));
+      const data = await patient(() => talk(text), (s) => setStatus(s < 8 ? "Conectando…" : `Despertando el servidor… ${s} s (la primera vez del día tarda hasta un minuto)`, true));
       setStatus("Pensando…");
       await showReply(row, data);
       setStatus("Lista para ayudarte");
@@ -562,6 +595,29 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     log.innerHTML = "";
     const row = addLia('<div class="bubble"></div>');
     typeInto(row.querySelector(".bubble"), "¡Hola! 👋 Cuéntame qué buscas, *para qué lo usarías* y *cuánto quieres gastar*. Yo reviso las tiendas, descarto lo que no te sirve y te explico por qué te recomiendo cada equipo.");
+  }
+
+  // ------------------------------------------------------------- barra móvil y radar de hoy
+  if (window.LIA) {
+    LIA.nav("inicio", { top: false });
+    document.querySelectorAll("nav ul [data-count]").forEach((el) => (el.textContent = el.dataset.count === "guardados" ? Object.keys(LIA.saved.all()).length || "" : LIA.compare.ids().length || ""));
+    LIA.get("/api/v1/radar?limit=3").then((r) => {
+      const items = r.items.filter((p) => p.change || p.spread).slice(0, 3);
+      if (!items.length) return;
+      const bits = [r.counts.bajaron && `${r.counts.bajaron} bajaron de precio`, r.counts.varias_tiendas && `${r.counts.varias_tiendas} modelos están en varias tiendas con precios distintos`].filter(Boolean);
+      $("todayLead").textContent = (bits.length ? "Hoy: " + bits.join(" y ") + ". " : "") + r.coverage.text;
+      $("todayList").innerHTML = items.map((p) => {
+        LIA.remember(p);
+        const s = p.spread, c = p.change;
+        return `<article class="pcard"><span class="kind">${esc(p.kind)}</span>
+          <h3><a href="${esc(LIA.link("producto/?id=" + p.id))}">${esc(p.title)}</a></h3>
+          <div class="badges">${LIA.change(c)}${LIA.spread(s)}</div>
+          ${s ? `<p class="sub">En <b>${esc(s.cheapest)}</b> te ahorras ${esc(s.diff)} frente a la más cara.</p>` : ""}
+          <div class="bottom"><div class="price-row"><div><div class="price">${esc(p.best.price)}</div><div class="sub">en <b>${esc(p.best.merchant)}</b> · visto el ${esc(LIA.seen(p.best.seen_at))}</div></div></div>
+          <div class="acts">${LIA.actions(p, "inicio")}</div></div></article>`;
+      }).join("");
+      $("hoy").hidden = false;
+    }).catch(() => {});
   }
 
   $("reset").addEventListener("click", () => {
