@@ -247,7 +247,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
           <button class="send" id="send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="start-sugs" id="startSugs"></div>
-        <p class="hint">No necesitas registrarte. No escribas datos personales: no los necesito. Para entenderte uso IA de Anthropic (Claude), sin enviarle datos tuyos.</p>
+        <p class="hint"><b>Piloto:</b> leo los precios de las webs de tiendas peruanas cada mañana; confírmalos en la tienda antes de pagar. Tu mensaje pasa por IA de Anthropic (Claude) sin correos, teléfonos ni DNI, así que no escribas datos personales. No necesitas registrarte.</p>
       </form>
     </section>
   </div>
@@ -280,7 +280,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
       <div class="promise"><div class="big">S/ 0</div><h3>Para ti, siempre</h3><p>No te cobro nada ni recibo tu pago: compras directo en la tienda.</p></div>
       <div class="promise"><div class="big">Nadie</div><h3>paga por salir primero</h3><p>El orden sale de una fórmula fija: lo que pediste, precio justo y datos al día.</p></div>
       <div class="promise"><div class="big">“No sé”</div><h3>es una respuesta válida</h3><p>Si una tienda no informa algo, te lo digo. Nunca invento stock, garantías ni requisitos.</p></div>
-      <div class="promise"><div class="big">0 datos</div><h3>personales</h3><p>No necesito tu nombre, correo ni teléfono. Guardo lo que buscas, sin datos tuyos, para mejorar. Para entender tus mensajes y redactar mis respuestas uso IA de Anthropic (Claude): le envío tu mensaje sin correos, teléfonos ni DNI. Esa IA no decide qué te recomiendo: los datos y la elección son míos.</p></div>
+      <div class="promise"><div class="big">0 datos</div><h3>personales</h3><p>No te pido nombre, correo ni teléfono. Guardo lo que buscas para mejorar; si escribes un correo, teléfono o DNI, lo borro antes de guardarlo. Para entender tus mensajes y redactar mis respuestas uso IA de Anthropic (Claude): le envío tu mensaje sin correos, teléfonos ni DNI, pero cualquier otro dato que escribas sí le llega. Esa IA no decide qué te recomiendo: los datos y la elección son míos.</p></div>
     </div>
   </div>
 </section>
@@ -288,7 +288,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
 <section class="band">
   <div class="wrap">
     <div class="pilot">
-      <p><b>Estoy en piloto.</b> Por ahora comparo tiendas de prueba con productos y precios ficticios, mientras se suman las primeras tiendas reales. ¿Tienes una tienda de tecnología?</p>
+      <p><b>Estoy en piloto.</b> Comparo tiendas peruanas reales con lo que publican en su web, leído cada mañana. Todavía son pocas y ninguna está verificada aún. ¿Tienes una tienda de tecnología?</p>
       <a class="pill" href="tiendas/">Súmala al piloto</a>
     </div>
   </div>
@@ -433,7 +433,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
     const d = new Date(iso);
     return isNaN(d) ? "" : "visto el " + d.toLocaleString("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   };
-  const goUrl = (u) => (u.startsWith("/") ? API + u : u);
+  const goUrl = (u) => { u = String(u || ""); return u.startsWith("/") ? API + u : /^https:\/\//i.test(u) ? u : "#"; };
 
   function card(c, i, alt) {
     const o = c.offer;
@@ -580,10 +580,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-bet
   // --------------------------------------------------------------- qué reviso
   const checks = [
     ["🎮", "¿Le corre?", "Cruzo los requisitos de tu juego o programa con el procesador, la RAM y la tarjeta de video de cada equipo.", "Laptop que le corra Valorant, hasta 3,500"],
-    ["🛡️", "¿La tienda es confiable?", "Reviso RUC en SUNAT, sanciones en Indecopi, libro de reclamaciones y dirección. Nadie paga por el sello.", "Celular hasta 1,500 solo en tiendas verificadas"],
+    ["🛡️", "¿La tienda es confiable?", "Cuando una tienda se suma, reviso RUC en SUNAT, sanciones en Indecopi, libro de reclamaciones y dirección. Mientras no lo haga, te digo que aún no está verificada. Nadie paga por el sello.", "¿Las tiendas son confiables?"],
     ["📍", "¿Funciona en Perú?", "Teclado en español, oficial o importado, garantía de marca, versión global e IMEI. Lo que la tienda no dice, te lo marco.", "Laptop con teclado en español hasta 3,000"],
-    ["📦", "¿Cuánto me sale en total?", "Precio, envío a tu ciudad y cuotas sin intereses de verdad, con lo que publica cada tienda.", "Galaxy A55 con envío a Arequipa"],
-    ["🏷️", "¿Es oferta de verdad?", "Comparo el precio de hoy con su historial y te aviso si lo subieron antes de “rebajarlo”.", "Laptops en oferta de verdad"],
+    ["📦", "¿Cuánto me sale en total?", "Precio, envío a tu ciudad y cuotas sin intereses, cuando la tienda los publica. Si no los informa, te lo marco.", "Galaxy A55 con envío a Arequipa"],
+    ["🏷️", "¿Es oferta de verdad?", "Guardo el precio de cada día. Con unas semanas de historial te aviso si lo subieron antes de “rebajarlo”; antes de eso, no te prometo que sea oferta.", "Laptops en oferta de verdad"],
   ];
   $("checks").innerHTML = checks.map(([ic, t, p, q]) => `<div class="check"><div class="ic" aria-hidden="true">${ic}</div><h3>${esc(t)}</h3><p>${esc(p)}</p><button type="button" data-q="${esc(q)}">Probar: “${esc(q)}” →</button></div>`).join("");
   $("checks").addEventListener("click", (e) => {
