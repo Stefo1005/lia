@@ -1,4 +1,4 @@
-/* Lo común a las 3 versiones de portada en prueba (/prueba/a, b, c). Datos reales del Radar.
+/* La vitrina de la portada (index.html) y de las versiones en /prueba. Datos reales del Radar.
    Reglas: una sola razón por tarjeta y con evidencia; la rebaja que anuncia la tienda se dice como tal;
    foto: la que publica la tienda, mostrada desde su web con crédito (decisión del 27/12/2026), o una ilustración;
    bloques vacíos no se muestran. */

@@ -1,212 +1,191 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-PE">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LIA · tu agente de compras para laptops y celulares</title>
-<meta name="description" content="Cuéntale a LIA qué necesitas y compara por ti laptops y celulares en tiendas de Perú: si le corre tu juego, si la tienda es confiable, si funciona en Perú, el costo real y si la oferta es de verdad.">
+<title>LIA · tu vendedora de laptops y celulares en Perú</title>
+<meta name="description" content="LIA compara por ti laptops y celulares en tiendas de Perú: el precio de cada tienda con la hora en que lo leyó, el mismo modelo en varias tiendas, si le corre tu juego y si funciona en Perú. Pregúntale lo que quieras.">
 <link rel="canonical" href="https://stefo1005.github.io/lia/">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>
   // Enlaces que ya recibieron las tiendas (stefo1005.github.io/lia/#su-tienda): ahora viven en /tiendas/
   (function () {
     var h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-    var own = ["chat", "revisa", "como", "promesa"];
+    var own = ["chat", "revisa", "como", "promesa", "vitrina"];
     if (/^[a-z0-9][a-z0-9-]{1,38}$/.test(h) && own.indexOf(h) < 0) location.replace("tiendas/" + location.hash);
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/lia.css?v=20261227">
+<link rel="stylesheet" href="assets/lia.css?v=20261227b">
+<link rel="stylesheet" href="assets/portada.css?v=20261227b">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#fffaf7,#120d0b);--ink:light-dark(#141110,#f7efe9);--soft:light-dark(#625a54,#b9aca3);
-  --acc:#ff4a1c;--acc-ink:light-dark(#c92f08,#ff7a55);--line:light-dark(#ece4de,#2d2420);
-  --card:light-dark(#ffffff,#1c1512);--chip:light-dark(#fff0ea,#2a1510);--deep:light-dark(#141110,#000000);
-  --ok:light-dark(#137a43,#5fd497);--ok-bg:light-dark(#e8f7ee,#10291b);--warn:light-dark(#9a5b00,#ffc266);
-  --warn-bg:light-dark(#fff4dc,#2e2105);--bad:light-dark(#b3261e,#ff8a80);--bad-bg:light-dark(#fdecea,#311311);
-  --shadow:0 24px 50px -24px rgba(60,20,0,.35)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.04;margin:0;letter-spacing:-.01em}
-h1{font-size:clamp(40px,6vw,70px)}
-h2{font-size:clamp(32px,4.2vw,50px)}
-h3{font-size:23px}
-p{margin:0}
-a{color:inherit}
-button{font:inherit;color:inherit}
-.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(5vw,16px)}
-.band{padding-block:clamp(48px,7vw,104px)}
-.lead{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:58ch}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+/* ------------------------------------------------------------------ vitrina */
+.hero-top{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:end;padding-top:8px}
+@media(max-width:820px){.hero-top{grid-template-columns:minmax(0,1fr)}}
+body.chat-open .hero-top{grid-template-columns:minmax(0,1fr)}
+body.chat-open .hero-top .searchbar{max-width:560px}
+.hero-top h1{font-size:clamp(36px,5.4vw,58px)}
+.hero-top h1 span{color:var(--acc-ink)}
+.searchbar{display:flex;gap:6px;align-items:center;padding:6px 6px 6px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+.searchbar input{flex:1;border:0;outline:0;background:none;font-size:16px;min-height:40px}
+.searchbar button{border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;padding:10px 16px;cursor:pointer;min-height:44px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-top:18px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.ops{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.assist{display:grid;gap:20px;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:clamp(20px,4vw,36px);border-radius:28px;background:var(--deep);color:#f7efe9}
+.assist .face{width:72px;height:72px}
+.assist p{color:#c9bdb5;margin:8px 0 14px}
+.assist .sug{background:transparent;color:#ffb199;border-color:#5a3a2e}
+.assist .sug:hover{background:var(--acc);color:#fff}
+@media(max-width:620px){.assist{grid-template-columns:minmax(0,1fr)}}
+.ask-fab{display:none}
+main.wrap{padding-bottom:110px}
 
-/* navegación */
-nav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:22px;min-height:64px}
-.logo{display:flex;align-items:center;gap:10px;font:800 28px/1 "Sofia Sans Condensed",sans-serif;text-decoration:none}
-.logo svg{width:34px;height:34px}
-nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0}
-nav ul a{text-decoration:none;font-weight:500;color:var(--soft)}
-nav ul a:hover{color:var(--ink)}
-.pill{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 18px;border-radius:999px;border:2px solid var(--ink);text-decoration:none;font-weight:600;font-size:15px}
-@media(max-width:760px){nav ul{display:none}.pill{margin-left:auto}}
-
-/* portada con el chat */
-.hero{position:relative;padding-top:clamp(24px,4vw,52px);padding-bottom:clamp(40px,5vw,72px);overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-30% -20% auto auto;width:70vw;height:70vw;max-width:900px;max-height:900px;border-radius:50%;background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 62%);pointer-events:none}
-.intro{position:relative;text-align:center;max-width:820px;margin:0 auto 28px}
-.intro h1 span{color:var(--acc-ink)}
-.intro .lead{margin:16px auto 0}
-.talking .intro{display:none}
-
-.agent{position:relative;max-width:860px;margin-inline:auto;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
-.agent-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.agent-top b{display:block;font-size:16px}
-.agent-top small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:13.5px}
-.agent-top small i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.agent-top small.wake i{background:var(--warn);animation:blink 1s steps(1) infinite}
-.agent-top .reset{margin-left:auto;border:1px solid var(--line);background:none;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;color:var(--soft)}
-.agent-top .reset:hover{color:var(--ink);border-color:var(--ink)}
-.agent-top .reset[hidden]{display:none}
-
-.log{display:flex;flex-direction:column;gap:16px;padding:20px 18px 8px;min-height:200px}
-.talking .log{min-height:min(56vh,560px)}
-.row{display:flex;gap:10px;align-items:flex-start}
-.row.me{justify-content:flex-end}
-.bubble{max-width:min(620px,88%);padding:12px 16px;border-radius:20px 20px 20px 6px;background:var(--chip);font-size:16px}
-.bubble b{font-weight:700}
-.me .bubble{background:var(--ink);color:var(--bg);border-radius:20px 20px 6px 20px}
-.lia-col{display:flex;flex-direction:column;gap:10px;flex:1;max-width:calc(100% - 46px)}
-.lia-col .bubble{max-width:100%}
-.question{font-weight:600;margin-top:8px}
-
-/* avatar de LIA */
-.face{flex:none;width:36px;height:36px}
-.face .eye{transform-box:fill-box;transform-origin:center;animation:look 7s infinite}
-@keyframes look{0%,44%,56%,100%{transform:none}46%,54%{transform:scaleY(.1)}}
-.face .ring{opacity:0}
-.thinking .face .ring{opacity:1;transform-origin:20px 20px;animation:spin 1.1s linear infinite}
-.thinking .face .eye{animation:scan 1.2s ease-in-out infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes scan{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
-.big-face{width:64px;height:64px;margin:0 auto 14px;display:block}
-
-/* pasos mientras piensa */
-.steps{list-style:none;margin:0;padding:12px 14px;border:1px dashed color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:16px;display:grid;gap:6px;font-size:14.5px;color:var(--soft)}
-.steps:empty{display:none}
-.steps li{display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(4px);transition:.3s}
-.steps li.in{opacity:1;transform:none}
-.steps li::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
-.steps li.done::before{content:"✓";animation:none;border:0;background:var(--acc);color:#fff;font:700 11px/16px "Instrument Sans",sans-serif;text-align:center}
-.steps.fold{padding:0;border:0}
-.steps.fold li:not(:last-child){display:none}
-.steps.fold li:last-child{font-size:13.5px;cursor:pointer;text-decoration:underline dotted}
-.understood{display:flex;flex-wrap:wrap;gap:6px}
-.understood span{padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:600}
-.understood::before{content:"Entendí:";font-size:13.5px;color:var(--soft);padding:4px 2px}
-.dots{display:inline-flex;gap:5px;padding:6px 2px}
-.dots i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:hop 1s infinite}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes hop{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
-@keyframes blink{50%{opacity:.2}}
-
-/* tarjetas */
-.cards{display:grid;gap:12px}
-.card{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:16px;opacity:0;transform:translateY(10px);transition:.4s cubic-bezier(.2,.8,.2,1)}
-.card.in{opacity:1;transform:none}
-.card.top{border:2px solid var(--acc)}
-.card-head{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
-.pic{width:52px;height:52px;border-radius:14px;background:var(--chip);display:grid;place-items:center}
-.pic svg{width:34px;height:34px}
-.card h4{margin:0;font-size:16.5px;line-height:1.25}
-.specs{color:var(--soft);font-size:14px;margin-top:2px}
-.fav{display:inline-block;margin-bottom:4px;padding:2px 9px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
-.why{margin-top:10px;font-size:14.5px}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.badge{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--chip);color:var(--ink)}
-.badge.ok{background:var(--ok-bg);color:var(--ok)}
-.badge.warn{background:var(--warn-bg);color:var(--warn)}
-.badge.bad{background:var(--bad-bg);color:var(--bad)}
-.buy{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.price{font:800 30px/1 "Sofia Sans Condensed",sans-serif}
-.sub{font-size:13.5px;color:var(--soft);margin-top:4px}
-.sub.note{color:var(--warn)}
-.go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .15s}
-.go:hover{transform:translateY(-2px)}
-details.more{margin-top:10px}
-details.more summary{cursor:pointer;color:var(--acc-ink);font-weight:600;font-size:14.5px;list-style:none;min-height:32px;display:flex;align-items:center}
-details.more summary::-webkit-details-marker{display:none}
-details.more summary::after{content:"▾";margin-left:6px;transition:transform .2s}
-details.more[open] summary::after{transform:rotate(180deg)}
-.detail{display:grid;gap:12px;padding-top:6px;font-size:14.5px}
-.detail h5{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
-.detail ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
-.detail li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px}
-.other{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--chip)}
-.other+.other{margin-top:6px}
-.other a{font-weight:700;color:var(--acc-ink);white-space:nowrap}
-.alt-title{font-size:14px;color:var(--soft);margin-top:4px}
-.notices{font-size:13.5px;color:var(--soft);display:grid;gap:2px}
-
-/* sugerencias y entrada */
-.sugs{display:flex;flex-wrap:wrap;gap:8px}
-.sug{border:1.5px solid color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--card);color:var(--acc-ink);border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:600;cursor:pointer;min-height:40px;transition:.15s}
-.sug:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
-.composer{position:sticky;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--card) 28%);border-radius:0 0 28px 28px}
-.box{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border:2px solid var(--ink);border-radius:24px;background:var(--card)}
-.box textarea{flex:1;border:0;outline:0;resize:none;background:none;color:var(--ink);font:17px/1.45 "Instrument Sans",sans-serif;max-height:140px;padding:8px 0}
-.box textarea::placeholder{color:var(--soft)}
-.send{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
-.send:hover{transform:scale(1.06)}
-.send:disabled{opacity:.45;cursor:default;transform:none}
-.send svg{width:22px;height:22px}
-.start-sugs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
-.talking .start-sugs{display:none}
-.hint{text-align:center;font-size:13px;color:var(--soft);margin-top:10px}
-
-/* qué revisa */
-.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:40px}
-.check{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
-.check .ic{width:48px;height:48px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:24px}
-.check p{color:var(--soft);font-size:15px;flex:1}
+/* lo que reviso */
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.check{display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.check .ic{width:46px;height:46px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:23px}
+.check p{color:var(--soft);font-size:14.5px;flex:1}
 .check button{align-self:flex-start;border:0;background:none;padding:0;color:var(--acc-ink);font-weight:600;font-size:14.5px;cursor:pointer;text-align:left}
 .check button:hover{text-decoration:underline}
 
-/* cómo funciona */
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:40px}
-.how .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;margin-bottom:12px}
-.how p{color:var(--soft);margin-top:6px}
-@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
-
 /* promesa */
-.dark{background:var(--deep);color:#f7efe9}
-.dark .lead{color:#c9bdb5}
-.promises{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:2px;margin-top:40px;background:#2f2622;border-radius:22px;overflow:hidden}
-.promise{background:var(--deep);padding:26px}
-.promise .big{font:800 clamp(34px,4vw,48px)/1 "Sofia Sans Condensed",sans-serif;color:var(--acc);margin-bottom:10px}
-.promise p{color:#c9bdb5;margin-top:6px}
-
+.promesa{padding:clamp(22px,4vw,40px);border-radius:28px;background:var(--deep);color:#f7efe9}
+.promesa .lead{color:#c9bdb5}
+.promises{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:2px;margin-top:22px;background:#2f2622;border-radius:20px;overflow:hidden}
+.promise{background:var(--deep);padding:22px}
+.promise .big{font:800 clamp(32px,4vw,44px)/1 "Sofia Sans Condensed",sans-serif;color:var(--acc);margin-bottom:8px}
+.promise p{color:#c9bdb5;margin-top:6px;font-size:14.5px}
 .pilot{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:22px;background:var(--chip)}
 .pilot p{max-width:70ch}
-footer{padding-block:28px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer{padding-block:24px;border-top:1px solid var(--line);color:var(--soft);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* herramientas y radar de hoy */
-.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.tools a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14.5px}
-.tools a:hover{border-color:var(--ink)}
-.talking .tools{display:none}
-.card .acts{margin-top:10px}
-.today .grid{margin-top:24px}
-.today-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
-nav ul .count{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px}
-nav ul .count:empty{display:none}
-@media(max-width:760px){.talking .composer{bottom:calc(var(--bnav) + env(safe-area-inset-bottom,0px))}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+footer a{color:inherit}
+
+/* ------------------------------------------------------------------ caja fija para preguntar (al bajar) */
+.dock{position:fixed;left:50%;bottom:calc(var(--bnav) + 10px + env(safe-area-inset-bottom,0px));z-index:45;width:min(720px,calc(100vw - 20px));
+  transform:translate(-50%,24px);opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s;
+  padding:8px;border-radius:26px;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:var(--shadow)}
+@media(min-width:761px){.dock{bottom:18px}}
+.dock.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.dock-in{display:flex;align-items:center;gap:8px}
+.dock-open{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+.dock-open .face{width:34px;height:34px}
+.dock-in input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;min-height:44px}
+.dock-in button[type=submit]{flex:none;border:0;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;padding:10px 16px;min-height:44px;cursor:pointer}
+.dock .sugs{display:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 2px 2px}
+.dock .sugs::-webkit-scrollbar{display:none}
+.dock .sug{flex:none;min-height:36px;font-size:13.5px}
+.dock:focus-within .sugs{display:flex}
+
+/* ------------------------------------------------------------------ el chat: panel a la derecha (computadora) o pantalla completa (celular) */
+.chat{position:fixed;z-index:70;display:flex;flex-direction:column;background:var(--card);box-shadow:var(--shadow);
+  visibility:hidden;opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s,visibility .3s}
+.chat.open{visibility:visible;opacity:1;transform:none}
+@media(min-width:900px){.chat{top:12px;right:12px;bottom:12px;width:min(470px,44vw);border:1px solid var(--line);border-radius:26px;transform:translateX(40px)}}
+@media(min-width:1200px){body{transition:padding-right .3s}body.chat-open{padding-right:494px}}
+@media(max-width:899px){.chat{inset:0;height:100dvh;transform:translateY(40px)}body.chat-open{overflow:hidden}}
+body.chat-open .dock{opacity:0;visibility:hidden}
+.chat-top{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.chat-top b{display:block;font-size:16px}
+.chat-top small{display:flex;align-items:center;gap:6px;color:var(--soft);font-size:13px}
+.chat-top small i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.chat-top small.wake i{background:var(--warn);animation:blink 1s steps(1) infinite}
+.chat-top .reset{margin-left:auto;border:1px solid var(--line);background:none;border-radius:999px;padding:7px 12px;font-size:13.5px;cursor:pointer;color:var(--soft);min-height:38px}
+.chat-top .reset:hover{color:var(--ink);border-color:var(--ink)}
+.chat-top .reset[hidden]{display:none}
+.chat-top .close{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:var(--chip);cursor:pointer;font-size:20px;line-height:1;display:grid;place-items:center}
+.chat-top .reset[hidden]+.close{margin-left:auto}
+.chat .log{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:16px 14px 10px}
+.chat .row{display:flex;gap:10px;align-items:flex-start}
+.chat .row.me{justify-content:flex-end}
+.chat .bubble{max-width:88%;padding:11px 15px;border-radius:20px 20px 20px 6px;background:var(--chip);font-size:15.5px}
+.chat .bubble b{font-weight:700}
+.chat .me .bubble{background:var(--ink);color:var(--bg);border-radius:20px 20px 6px 20px}
+.chat .lia-col{display:flex;flex-direction:column;gap:10px;flex:1;max-width:calc(100% - 44px)}
+.chat .lia-col .bubble{max-width:100%}
+.chat .question{font-weight:600;margin-top:8px}
+.chat .face{flex:none;width:34px;height:34px}
+.chat .face .eye{transform-box:fill-box;transform-origin:center;animation:look 7s infinite}
+@keyframes look{0%,44%,56%,100%{transform:none}46%,54%{transform:scaleY(.1)}}
+.chat .face .ring{opacity:0}
+.chat .thinking .face .ring{opacity:1;transform-origin:20px 20px;animation:spin 1.1s linear infinite}
+.chat .thinking .face .eye{animation:scan 1.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scan{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
+@keyframes blink{50%{opacity:.2}}
+.chat .steps{list-style:none;margin:0;padding:10px 12px;border:1px dashed color-mix(in srgb,var(--acc) 45%,var(--line));border-radius:16px;display:grid;gap:6px;font-size:14px;color:var(--soft)}
+.chat .steps:empty{display:none}
+.chat .steps li{display:flex;gap:8px;align-items:center;opacity:0;transform:translateY(4px);transition:.3s}
+.chat .steps li.in{opacity:1;transform:none}
+.chat .steps li::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+.chat .steps li.done::before{content:"✓";animation:none;border:0;background:var(--acc);color:#fff;font:700 11px/16px "Instrument Sans",sans-serif;text-align:center}
+.chat .steps.fold{padding:0;border:0}
+.chat .steps.fold li:not(:last-child){display:none}
+.chat .steps.fold li:last-child{font-size:13px;cursor:pointer;text-decoration:underline dotted}
+.chat .understood{display:flex;flex-wrap:wrap;gap:6px}
+.chat .understood span{padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
+.chat .understood::before{content:"Entendí:";font-size:13px;color:var(--soft);padding:4px 2px}
+.chat .dots{display:inline-flex;gap:5px;padding:6px 2px}
+.chat .dots i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:hop 1s infinite}
+.chat .dots i:nth-child(2){animation-delay:.15s}.chat .dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.chat .cards{display:grid;gap:12px}
+.chat .card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:14px;opacity:0;transform:translateY(10px);transition:.4s cubic-bezier(.2,.8,.2,1)}
+.chat .card.in{opacity:1;transform:none}
+.chat .card.top{border:2px solid var(--acc)}
+.chat .card-head{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start}
+.chat .pic{width:76px;height:76px;border-radius:14px;background:var(--chip);display:grid;place-items:center;overflow:hidden}
+.chat .pic svg{width:40px;height:40px}
+.chat .pic.img{background:#fff;border:1px solid var(--line);padding:4px}
+.chat .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.chat .credit{font-size:11px;color:var(--soft);margin-top:3px}
+.chat .card h4{margin:0;font-size:16px;line-height:1.25}
+.chat .specs{color:var(--soft);font-size:13.5px;margin-top:2px}
+.chat .fav{display:inline-block;margin-bottom:4px;padding:2px 9px;border-radius:999px;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
+.chat .reason{margin-top:10px;font-size:14.5px}
+.chat .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chat .badge{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:var(--chip);color:var(--ink)}
+.chat .badge.ok{background:var(--ok-bg);color:var(--ok)}
+.chat .badge.warn{background:var(--warn-bg);color:var(--warn)}
+.chat .badge.bad{background:var(--bad-bg);color:var(--bad)}
+.chat .buy{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.chat .price{font:800 28px/1 "Sofia Sans Condensed",sans-serif}
+.chat .sub{font-size:13px;color:var(--soft);margin-top:4px}
+.chat .sub.note{color:var(--warn)}
+.chat .go{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.chat .acts{margin-top:10px}
+.chat details.more{margin-top:10px}
+.chat details.more summary{cursor:pointer;color:var(--acc-ink);font-weight:600;font-size:14px;list-style:none;min-height:32px;display:flex;align-items:center}
+.chat details.more summary::-webkit-details-marker{display:none}
+.chat details.more summary::after{content:"▾";margin-left:6px;transition:transform .2s}
+.chat details.more[open] summary::after{transform:rotate(180deg)}
+.chat .detail{display:grid;gap:12px;padding-top:6px;font-size:14px}
+.chat .detail h5{margin:0 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.chat .detail ul{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+.chat .detail li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px}
+.chat .other{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--chip)}
+.chat .other+.other{margin-top:6px}
+.chat .other a{font-weight:700;color:var(--acc-ink);white-space:nowrap}
+.chat .alt-title{font-size:14px;color:var(--soft);margin-top:4px}
+.chat .notices{font-size:13px;color:var(--soft);display:grid;gap:2px}
+.chat .sugs{display:flex;flex-wrap:wrap;gap:8px}
+.chat .sug{cursor:pointer;font-size:14px;min-height:38px}
+.chat .composer{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card);border-radius:0 0 26px 26px}
+.chat .box{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 14px;border:2px solid var(--ink);border-radius:22px;background:var(--card)}
+.chat .box textarea{flex:1;border:0;outline:0;resize:none;background:none;color:var(--ink);font:16px/1.45 "Instrument Sans",sans-serif;max-height:140px;padding:8px 0}
+.chat .box textarea::placeholder{color:var(--soft)}
+.chat .send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+.chat .send:disabled{opacity:.45;cursor:default}
+.chat .send svg{width:22px;height:22px}
+.chat .hint{font-size:12px;color:var(--soft);margin-top:8px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-base="./">
+<body class="lp" data-base="./">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -221,138 +200,150 @@ nav ul .count:empty{display:none}
   </defs>
 </svg>
 
-<nav aria-label="Principal">
-  <div class="wrap">
-    <a class="logo" href="./" aria-label="LIA, inicio">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ff4a1c"/><path d="M11 10v20h12" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28.5" cy="13.5" r="3.5" fill="#fff"/></svg>
-      LIA
-    </a>
-    <ul>
-      <li><a href="radar/">Radar de precios</a></li>
-      <li><a href="comparar/">Comparar<span class="count" data-count="comparar"></span></a></li>
-      <li><a href="guardados/">Guardados<span class="count" data-count="guardados"></span></a></li>
-      <li><a href="#revisa">Qué reviso</a></li>
-    </ul>
-    <a class="pill" href="tiendas/">Para tiendas</a>
-  </div>
-</nav>
-
-<main>
-<header class="hero" id="chat">
-  <div class="wrap">
-    <div class="intro">
-      <svg class="big-face" aria-hidden="true"><use href="#lia-face"/></svg>
-      <h1>Dime qué necesitas.<br><span>Yo comparo por ti.</span></h1>
-      <p class="lead">Soy LIA, tu agente de compras para laptops y celulares en Perú. Entiendo lo que buscas, reviso las tiendas y te explico por qué te recomiendo cada equipo.</p>
+<main class="wrap">
+  <section class="hero-top" id="vitrina">
+    <div>
+      <h1>Lo que encontré <span id="when">hoy</span><br><span>en tiendas peruanas.</span></h1>
+      <p class="lead" id="lead">Soy LIA, tu vendedora de laptops y celulares. Comparo las tiendas por ti, con el precio y la hora en que lo leí.</p>
     </div>
+    <form class="searchbar" id="search" role="search">
+      <label class="sr" for="q">¿Qué buscas? Pregúntale a LIA</label>
+      <input id="q" type="search" placeholder="Ej. laptop para la U hasta S/ 2,500" maxlength="500" enterkeyhint="send">
+      <button type="submit">Preguntar a LIA</button>
+    </form>
+  </section>
 
-    <section class="agent" aria-label="Conversación con LIA">
-      <div class="agent-top">
-        <svg class="face" aria-hidden="true"><use href="#lia-face"/></svg>
-        <div><b>LIA</b><small id="status"><i></i><span>Lista para ayudarte</span></small></div>
-        <button class="reset" id="reset" type="button" hidden>Nueva búsqueda</button>
-      </div>
-      <div class="log" id="log"></div>
-      <p class="sr" id="announce" aria-live="polite"></p>
-      <form class="composer" id="form">
-        <label class="sr" for="input">Escríbele a LIA</label>
-        <div class="box">
-          <textarea id="input" rows="1" maxlength="500" placeholder="Ej: laptop para la U que no pase de 2,500" autocomplete="off"></textarea>
-          <button class="send" id="send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-        <div class="start-sugs" id="startSugs"></div>
-        <div class="tools" aria-label="Sin chatear"><a href="radar/">📉 Radar de precios</a><a href="comparar/">⚖️ Comparar equipos</a><a href="guardados/">★ Mis guardados</a></div>
-        <p class="hint"><b>Piloto:</b> leo los precios de las webs de tiendas peruanas cada mañana; confírmalos en la tienda antes de pagar. Tu mensaje pasa por IA de Anthropic (Claude) sin correos, teléfonos ni DNI, así que no escribas datos personales. No necesitas registrarte.</p>
-      </form>
-    </section>
+  <div class="tabs" role="group" aria-label="Qué mostrar" id="tabs">
+    <button class="chip" type="button" data-k="top" aria-pressed="true">Destacado</button>
+    <button class="chip" type="button" data-k="bajo" aria-pressed="false">▼ Bajaron<span class="n" data-n="bajo"></span></button>
+    <button class="chip" type="button" data-k="tiendas" aria-pressed="false">🏬 Más barato en otra tienda<span class="n" data-n="tiendas"></span></button>
+    <button class="chip" type="button" data-k="anunciada" aria-pressed="false">🏷️ Rebaja anunciada<span class="n" data-n="anunciada"></span></button>
   </div>
-</header>
+  <p class="sub wait" id="wait" aria-live="polite"></p>
+  <div class="ops" id="ops" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <p style="margin-top:14px"><a class="more" href="radar/">Ver todo el radar de precios →</a></p>
 
-<section class="band today" id="hoy" hidden style="padding-top:0">
-  <div class="wrap">
-    <div class="today-head"><div>
-      <h2>Hoy en el radar</h2>
-      <p class="lead" style="margin-top:10px" id="todayLead">Lo que cambió en las tiendas que sigo, sin que tengas que preguntar.</p>
-    </div><a class="pill" href="radar/">Ver el radar completo</a></div>
-    <div class="grid" id="todayList"></div>
-  </div>
-</section>
+  <section class="sec">
+    <div class="sec-head"><div><h2>Explora por tu cuenta</h2><p>Solo te muestro lo que hay: si no tengo equipos en un rango, no lo pongo.</p></div></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
 
-<section class="band" id="revisa">
-  <div class="wrap">
-    <h2>Lo que reviso por ti antes de recomendarte</h2>
-    <p class="lead" style="margin-top:14px">Comparar precios es lo mínimo. Lo que de verdad te ahorra un mal rato es esto. Toca un ejemplo y pruébalo.</p>
+  <section class="sec assist">
+    <svg class="face" aria-hidden="true"><use href="#lia-face"/></svg>
+    <div>
+      <h2>¿No sabes cuál elegir? Pregúntame.</h2>
+      <p>Cuéntame para qué lo quieres y cuánto quieres gastar. Comparo, descarto lo que no te sirve y te explico por qué te recomiendo cada uno.</p>
+      <div class="sugs" id="ask"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="revisa">
+    <div class="sec-head"><div><h2>Lo que reviso por ti antes de recomendarte</h2><p>Comparar precios es lo mínimo. Toca un ejemplo y pruébalo.</p></div></div>
     <div class="checks" id="checks"></div>
-  </div>
-</section>
+  </section>
 
-<section class="band" id="como" style="padding-top:0">
-  <div class="wrap">
-    <h2>Así trabajo</h2>
-    <div class="how">
-      <div><span class="n">1</span><h3>Me cuentas, como a un amigo</h3><p>“Lap pa la U, que no pase de 2 lucas”. Entiendo el uso, el presupuesto y lo que no puede faltar. Si me falta algo, te pregunto.</p></div>
-      <div><span class="n">2</span><h3>Reviso y descarto</h3><p>Busco en todas las tiendas conectadas, descarto lo que no cumple y te digo cuántos descarté y por qué. Nada de cajas negras.</p></div>
-      <div><span class="n">3</span><h3>Compras en la tienda</h3><p>Te llevo a la web de la tienda con el precio y el stock que vi, y la hora en que lo vi. Pagas, recibes y tienes garantía con ella.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band dark" id="promesa">
-  <div class="wrap">
+  <section class="sec promesa" id="promesa">
     <h2>Mi promesa</h2>
-    <p class="lead" style="margin-top:14px">Un agente solo sirve si puedes confiar en él.</p>
+    <p class="lead">Una vendedora solo sirve si puedes confiar en ella.</p>
     <div class="promises">
       <div class="promise"><div class="big">S/ 0</div><h3>Para ti, siempre</h3><p>No te cobro nada ni recibo tu pago: compras directo en la tienda.</p></div>
       <div class="promise"><div class="big">Nadie</div><h3>paga por salir primero</h3><p>El orden sale de una fórmula fija: lo que pediste, precio justo y datos al día.</p></div>
       <div class="promise"><div class="big">“No sé”</div><h3>es una respuesta válida</h3><p>Si una tienda no informa algo, te lo digo. Nunca invento stock, garantías ni requisitos.</p></div>
       <div class="promise"><div class="big">0 datos</div><h3>personales</h3><p>No te pido nombre, correo ni teléfono. Guardo lo que buscas para mejorar; si escribes un correo, teléfono o DNI, lo borro antes de guardarlo. Para entender tus mensajes y redactar mis respuestas uso IA de Anthropic (Claude): le envío tu mensaje sin correos, teléfonos ni DNI, pero cualquier otro dato que escribas sí le llega. Esa IA no decide qué te recomiendo: los datos y la elección son míos.</p></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="band">
-  <div class="wrap">
+  <section class="sec">
     <div class="pilot">
       <p><b>Estoy en piloto.</b> Comparo tiendas peruanas reales con lo que publican en su web, leído cada mañana. Todavía son pocas y ninguna está verificada aún. ¿Tienes una tienda de tecnología?</p>
-      <a class="pill" href="tiendas/">Súmala al piloto</a>
+      <a class="btn" href="tiendas/">Súmala al piloto</a>
     </div>
-  </div>
-</section>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>LIA · agente de compras con IA · Lima, Perú</span>
-    <span>Precios y stock según lo que publica cada tienda, con la hora en que se leyó.</span>
+    <span>LIA · vendedora con IA · Lima, Perú</span>
+    <span>Precios, stock y fotos según lo que publica cada tienda, con la hora en que se leyó. <a href="lectura/">Cómo leo las tiendas</a> · <a href="tiendas/">Para tiendas</a></span>
   </div>
 </footer>
 
-<script src="assets/lia.js?v=20261227"></script>
+<form class="dock" id="dock" role="search" aria-label="Pregúntale a LIA">
+  <div class="dock-in">
+    <button class="dock-open" type="button" id="dockOpen" aria-label="Abrir la conversación con LIA"><svg class="face" aria-hidden="true"><use href="#lia-face"/></svg></button>
+    <label class="sr" for="dq">Pregúntale a LIA</label>
+    <input id="dq" type="search" placeholder="Pregúntale a LIA" maxlength="500" enterkeyhint="send">
+    <button type="submit">Preguntar</button>
+  </div>
+  <div class="sugs" id="dsugs"></div>
+</form>
+
+<aside class="chat" id="chat" aria-label="Conversación con LIA" inert>
+  <div class="chat-top">
+    <svg class="face" aria-hidden="true"><use href="#lia-face"/></svg>
+    <div><b>LIA</b><small id="status"><i></i><span>Lista para ayudarte</span></small></div>
+    <button class="reset" id="reset" type="button" hidden>Nueva búsqueda</button>
+    <button class="close" id="close" type="button" aria-label="Cerrar la conversación (sigue guardada)">✕</button>
+  </div>
+  <div class="log" id="log"></div>
+  <p class="sr" id="announce" aria-live="polite"></p>
+  <form class="composer" id="form">
+    <label class="sr" for="input">Escríbele a LIA</label>
+    <div class="box">
+      <textarea id="input" rows="1" maxlength="500" placeholder="Escríbeme qué buscas" autocomplete="off"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <p class="hint"><b>Piloto:</b> confirma el precio en la tienda antes de pagar. Tu mensaje pasa por IA de Anthropic (Claude) sin correos, teléfonos ni DNI: no escribas datos personales.</p>
+  </form>
+</aside>
+
+<script src="assets/lia.js?v=20261227b"></script>
+<script src="assets/portada.js?v=20261227b"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
+  const { esc, API } = LIA;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const sleep = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const md = (s) => esc(s).replace(/\*([^*\n]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
+  const mobile = () => matchMedia("(max-width: 899px)").matches;
 
-  // Dónde vive la API: ?api=... para probar; en GitHub Pages, el servidor publicado; en local, el mismo origen
-  const API = (() => {
-    const q = new URLSearchParams(location.search).get("api");
-    if (q) return q.replace(/\/$/, "");
-    if (location.hostname.endsWith("github.io")) return "https://lia-api-zl2k.onrender.com";
-    return location.protocol === "file:" ? "http://127.0.0.1:8000" : location.origin;
-  })();
+  LIA.nav("inicio");
 
-  const log = $("log"), input = $("input"), form = $("form"), send = $("send"), statusEl = $("status");
-  let sid = sessionStorage.getItem("lia_sid"), busy = false;
-
+  // =============================================================== el chat
+  const chat = $("chat"), log = $("log"), input = $("input"), form = $("form"), send = $("send"), statusEl = $("status");
+  let sid = sessionStorage.getItem("lia_sid"), busy = false, opener = null;
   const face = '<svg class="face" aria-hidden="true"><use href="#lia-face"/></svg>';
   const icons = {
     laptop: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="9" width="26" height="17" rx="2.5" fill="currentColor"/><rect x="9.5" y="11.5" width="21" height="12" rx="1" fill="#ff4a1c"/><path d="M4 29h32l-2 3H6z" fill="currentColor"/></svg>',
     smartphone: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="12" y="5" width="16" height="30" rx="4" fill="currentColor"/><rect x="14" y="9" width="12" height="21" rx="1.5" fill="#ff4a1c"/></svg>',
   };
+
+  function openChat({ focus = false } = {}) {
+    if (!chat.classList.contains("open")) {
+      opener = document.activeElement;
+      chat.inert = false;
+      chat.classList.add("open");
+      document.body.classList.add("chat-open");
+      // en el celular el chat ocupa la pantalla: el botón "atrás" lo cierra
+      if (mobile() && !(history.state && history.state.chat)) history.pushState({ chat: 1 }, "");
+      placeDock();
+    }
+    if (!log.children.length) greet();
+    if (focus && (matchMedia("(hover: hover)").matches || !log.querySelector(".row.me"))) input.focus();
+  }
+  function hideChat() {
+    chat.classList.remove("open");
+    document.body.classList.remove("chat-open");
+    chat.inert = true;
+    placeDock();
+    if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
+  }
+  function closeChat() { if (history.state && history.state.chat) history.back(); else hideChat(); }
+  addEventListener("popstate", () => { if (chat.classList.contains("open")) hideChat(); });
+  $("close").addEventListener("click", closeChat);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && chat.classList.contains("open")) closeChat(); });
 
   function setStatus(text, waking) {
     statusEl.querySelector("span").textContent = text;
@@ -405,10 +396,7 @@ nav ul .count:empty{display:none}
   }
 
   // --------------------------------------------------------------- dibujar
-  function scrollIntoChat(el) {
-    const r = el.getBoundingClientRect();
-    if (r.top < 70 || r.top > innerHeight * .6) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  }
+  const toView = (el) => log.scrollTo({ top: el.offsetTop - 12, behavior: reduce ? "auto" : "smooth" });
 
   function addMe(text) {
     const row = document.createElement("div");
@@ -427,7 +415,7 @@ nav ul .count:empty{display:none}
   }
 
   async function typeInto(el, text) {
-    if (reduce || text.length > 400) { el.innerHTML = md(text); return; }
+    if (reduce || text.length > 400 || !chat.classList.contains("open")) { el.innerHTML = md(text); return; }
     const words = text.split(" ");
     for (let i = 1; i <= words.length; i++) {
       el.innerHTML = md(words.slice(0, i).join(" "));
@@ -436,20 +424,17 @@ nav ul .count:empty{display:none}
   }
 
   const badge = (cls, text) => `<span class="badge ${cls}">${esc(text)}</span>`;
-
   function trustBadge(t) {
     return ({
       verificada: badge("ok", "🛡️ Tienda verificada"), parcial: badge("ok", "🛡️ Verificada en parte"),
       con_observaciones: badge("warn", "⚠️ Tienda con observaciones"),
     })[t.level] || badge("", "Tienda aún sin verificar");
   }
-
   function dealBadge(d) {
     if (!d || d.level === "sin_historial") return "";
     const cls = { oferta_real: "ok", rebaja_leve: "ok", descuento_dudoso: "bad", mas_caro: "warn" }[d.level] || "";
     return badge(cls, `${d.icon} ${d.label}`);
   }
-
   function peruBadge(p) {
     const first = (estado) => (p.items.find((x) => x.estado === estado) || {}).texto;
     if (p.level === "ok") return badge("ok", "✓ Lista para Perú");
@@ -457,12 +442,25 @@ nav ul .count:empty{display:none}
     if (p.level === "problema") return badge("bad", "⛔ " + (first("problema") || "Ojo antes de comprar"));
     return "";
   }
-
   const seen = (iso) => {
     const d = new Date(iso);
     return isNaN(d) ? "" : "visto el " + d.toLocaleString("es-PE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   };
   const goUrl = (u) => { u = String(u || ""); return u.startsWith("/") ? API + u : /^https:\/\//i.test(u) ? u : "#"; };
+
+  // foto de la tienda si la publica (con su crédito); si no hay o no carga, el ícono
+  function pic(c) {
+    const icon = icons[c.category] || icons.laptop, img = LIA.imageUrl(c);
+    return img ? `<div class="pic img" data-cat="${esc(c.category || "")}"><img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
+      : `<div class="pic">${icon}</div>`;
+  }
+  log.addEventListener("error", (e) => {           // los errores de imagen no suben: se escuchan en la captura
+    const p = e.target.tagName === "IMG" && e.target.closest(".pic.img");
+    if (!p) return;
+    p.classList.remove("img");
+    p.innerHTML = icons[p.dataset.cat] || icons.laptop;
+    p.closest(".card-head")?.querySelector(".credit")?.remove();
+  }, true);
 
   function card(c, i, alt) {
     const o = c.offer;
@@ -473,10 +471,11 @@ nav ul .count:empty{display:none}
     const others = c.others.map((x) => `<div class="other"><span><b>${esc(x.merchant)}</b> · ${esc(x.price)} · ${esc(x.stock)}</span><a href="${esc(goUrl(x.url))}" target="_blank" rel="noopener">Ver</a></div>`).join("");
     const top = i === 0 && !alt;
     return `<article class="card${top ? " top" : ""}">
-      <div class="card-head"><div class="pic">${icons[c.category] || icons.laptop}</div><div>
+      <div class="card-head">${pic(c)}<div>
         ${top ? '<span class="fav">Mi recomendación</span>' : ""}
-        <h4>${esc(c.title)}</h4>${c.specs ? `<p class="specs">${esc(c.specs)}</p>` : ""}</div></div>
-      ${c.why ? `<p class="why">✨ ${esc(c.why)}</p>` : ""}
+        <h4>${esc(c.title)}</h4>${c.specs ? `<p class="specs">${esc(c.specs)}</p>` : ""}
+        ${LIA.imageUrl(c) ? `<p class="credit">${esc(c.image.credit)}</p>` : ""}</div></div>
+      ${c.why ? `<p class="reason">✨ ${esc(c.why)}</p>` : ""}
       <div class="badges">${trustBadge(o.trust)}${dealBadge(o.deal)}${peruBadge(o.peru)}</div>
       <div class="buy"><div>
         <div class="price">${esc(o.price)}</div>
@@ -486,7 +485,7 @@ nav ul .count:empty{display:none}
         ${o.monthly ? `<div class="sub">💳 ${esc(o.monthly)}</div>` : ""}
         ${o.total ? `<div class="sub">📦 ${esc(o.total)}</div>` : ""}
       </div><a class="go" href="${esc(goUrl(o.url))}" target="_blank" rel="noopener">Ir a la tienda →</a></div>
-      ${window.LIA && c.id ? `<div class="acts">${LIA.actions(LIA.remember({ id: c.id, title: c.title, category: c.category, specs: c.specs, best: { price_value: o.price_value, price: o.price, merchant: o.merchant } }), "chat")}</div>` : ""}
+      ${c.id ? `<div class="acts">${LIA.actions(LIA.remember({ id: c.id, title: c.title, category: c.category, specs: c.specs, image: c.image, best: { price_value: o.price_value, price: o.price, merchant: o.merchant } }), "chat")}</div>` : ""}
       <details class="more"><summary>Por qué y detalles</summary><div class="detail">
         ${c.met.length ? `<div><h5>Cumple</h5><ul>${list(c.met, "✓")}</ul></div>` : ""}
         ${c.limits.length ? `<div><h5>Ten en cuenta</h5><ul>${list(c.limits, "·")}</ul></div>` : ""}
@@ -504,7 +503,7 @@ nav ul .count:empty{display:none}
 
   async function showReply(row, data) {
     const col = row.querySelector(".lia-col");
-    // 1. los pasos, uno por uno: se ve al agente trabajar
+    // 1. los pasos, uno por uno: se ve a LIA trabajar
     const ul = col.querySelector(".steps");
     col.querySelector(".dots")?.remove();
     if (data.steps.length) {
@@ -548,17 +547,17 @@ nav ul .count:empty{display:none}
 
   // --------------------------------------------------------------- conversar
   async function ask(text) {
-    text = text.trim();
+    text = String(text || "").trim().slice(0, 500);
+    openChat();
     if (!text || busy) return;
     busy = true; send.disabled = true;
-    document.body.classList.add("talking");
     $("reset").hidden = false;
     log.querySelectorAll(".sugs").forEach((s) => s.remove());
     const me = addMe(text);
     input.value = ""; grow();
     const row = addLia('<ul class="steps" aria-label="Lo que LIA está haciendo"></ul><span class="dots" role="status" aria-label="LIA está pensando"><i></i><i></i><i></i></span>');
     row.classList.add("thinking");
-    scrollIntoChat(me);
+    toView(me);
     setStatus("Pensando…");
     try {
       const data = await patient(() => talk(text), (s) => setStatus(s < 8 ? "Conectando…" : `Despertando el servidor… ${s} s (la primera vez del día tarda hasta un minuto)`, true));
@@ -576,7 +575,8 @@ nav ul .count:empty{display:none}
       setStatus("Sin conexión", true);
     }
     busy = false; send.disabled = false;
-    if (matchMedia("(hover: hover)").matches) input.focus();
+    $("dq").placeholder = "Sigue la conversación con LIA";
+    if (matchMedia("(hover: hover)").matches && chat.classList.contains("open")) input.focus();
   }
 
   log.addEventListener("click", (e) => {
@@ -594,46 +594,51 @@ nav ul .count:empty{display:none}
   function greet() {
     log.innerHTML = "";
     const row = addLia('<div class="bubble"></div>');
-    typeInto(row.querySelector(".bubble"), "¡Hola! 👋 Cuéntame qué buscas, *para qué lo usarías* y *cuánto quieres gastar*. Yo reviso las tiendas, descarto lo que no te sirve y te explico por qué te recomiendo cada equipo.");
-  }
-
-  // ------------------------------------------------------------- barra móvil y radar de hoy
-  if (window.LIA) {
-    LIA.nav("inicio", { top: false });
-    document.querySelectorAll("nav ul [data-count]").forEach((el) => (el.textContent = el.dataset.count === "guardados" ? Object.keys(LIA.saved.all()).length || "" : LIA.compare.ids().length || ""));
-    LIA.get("/api/v1/radar?limit=3").then((r) => {
-      const items = r.items.filter((p) => p.change || p.spread).slice(0, 3);
-      if (!items.length) return;
-      const bits = [r.counts.bajaron && `${r.counts.bajaron} bajaron de precio`, r.counts.varias_tiendas && `${r.counts.varias_tiendas} modelos están en varias tiendas con precios distintos`].filter(Boolean);
-      $("todayLead").textContent = (bits.length ? "Hoy: " + bits.join(" y ") + ". " : "") + r.coverage.text;
-      $("todayList").innerHTML = items.map((p) => {
-        LIA.remember(p);
-        const s = p.spread, c = p.change;
-        return `<article class="pcard"><span class="kind">${esc(p.kind)}</span>
-          <h3><a href="${esc(LIA.link("producto/?id=" + p.id))}">${esc(p.title)}</a></h3>
-          <div class="badges">${LIA.change(c)}${LIA.spread(s)}</div>
-          ${s ? `<p class="sub">En <b>${esc(s.cheapest)}</b> te ahorras ${esc(s.diff)} frente a la más cara.</p>` : ""}
-          <div class="bottom"><div class="price-row"><div><div class="price">${esc(p.best.price)}</div><div class="sub">en <b>${esc(p.best.merchant)}</b> · visto el ${esc(LIA.seen(p.best.seen_at))}</div></div></div>
-          <div class="acts">${LIA.actions(p, "inicio")}</div></div></article>`;
-      }).join("");
-      $("hoy").hidden = false;
-    }).catch(() => {});
+    typeInto(row.querySelector(".bubble"), "¡Hola! 👋 Soy LIA. Cuéntame qué buscas, *para qué lo usarías* y *cuánto quieres gastar*. Yo reviso las tiendas, descarto lo que no te sirve y te explico por qué te recomiendo cada equipo.");
+    row.querySelector(".lia-col").insertAdjacentHTML("beforeend", sugButtons(["Laptop para la U, hasta 2,500", "Celular con buena cámara hasta 1,500", "Laptop que le corra Valorant", "Busco el Galaxy A55"]));
   }
 
   $("reset").addEventListener("click", () => {
     sessionStorage.removeItem("lia_sid"); sid = null;
-    document.body.classList.remove("talking");
     $("reset").hidden = true;
+    $("dq").placeholder = "Pregúntale a LIA";
     greet();
-    scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     input.focus();
   });
 
-  const starters = ["Laptop para la U, hasta 2,500", "Celular con buena cámara hasta 1,500", "Laptop que le corra Valorant", "Busco el Galaxy A55"];
-  $("startSugs").innerHTML = starters.map((s) => `<button class="sug" type="button">${esc(s)}</button>`).join("");
-  $("startSugs").addEventListener("click", (e) => { const b = e.target.closest(".sug"); if (b) ask(b.textContent); });
+  // =============================================================== todo lo que abre el chat
+  const fromForm = (f) => f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const el = f.querySelector("input"), q = el.value.trim();
+    el.value = "";
+    if (q) ask(q); else openChat({ focus: true });
+  });
+  fromForm($("search"));
+  fromForm($("dock"));
+  $("dockOpen").addEventListener("click", () => openChat({ focus: true }));
+  // las preguntas de ejemplo (enlaces "?q=") se hacen aquí mismo, sin recargar
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a.sug");
+    if (!a || chat.contains(a)) return;
+    const q = new URL(a.href, location.href).searchParams.get("q");
+    if (q) { e.preventDefault(); ask(q); }
+  });
+  addEventListener("hashchange", () => { if (location.hash === "#chat") openChat({ focus: true }); });
 
-  // --------------------------------------------------------------- qué reviso
+  // la caja de abajo aparece cuando ya no se ve el buscador de arriba ni el bloque para preguntar
+  const dock = $("dock"), watch = [$("search"), document.querySelector(".assist")];
+  const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  function placeDock() {
+    const on = !chat.classList.contains("open") && (!watch.some(inView) || dock.contains(document.activeElement));
+    dock.classList.toggle("on", on);
+    dock.inert = !on;
+  }
+  addEventListener("scroll", placeDock, { passive: true });
+  addEventListener("resize", placeDock);
+  $("dsugs").innerHTML = Portada.askLinks();
+  $("ask").innerHTML = Portada.askLinks();
+
+  // =============================================================== lo que reviso
   const checks = [
     ["🎮", "¿Le corre?", "Cruzo los requisitos de tu juego o programa con el procesador, la RAM y la tarjeta de video de cada equipo.", "Laptop que le corra Valorant, hasta 3,500"],
     ["🛡️", "¿La tienda es confiable?", "Cuando una tienda se suma, reviso RUC en SUNAT, sanciones en Indecopi, libro de reclamaciones y dirección. Mientras no lo haga, te digo que aún no está verificada. Nadie paga por el sello.", "¿Las tiendas son confiables?"],
@@ -642,18 +647,41 @@ nav ul .count:empty{display:none}
     ["🏷️", "¿Es oferta de verdad?", "Guardo el precio de cada día. Con unas semanas de historial te aviso si lo subieron antes de “rebajarlo”; antes de eso, no te prometo que sea oferta.", "Laptops en oferta de verdad"],
   ];
   $("checks").innerHTML = checks.map(([ic, t, p, q]) => `<div class="check"><div class="ic" aria-hidden="true">${ic}</div><h3>${esc(t)}</h3><p>${esc(p)}</p><button type="button" data-q="${esc(q)}">Probar: “${esc(q)}” →</button></div>`).join("");
-  $("checks").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-q]");
-    if (!b) return;
-    scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    ask(b.dataset.q);
-  });
+  $("checks").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) ask(b.dataset.q); });
 
-  greet();
-  // ?q=... llega con una pregunta lista (enlaces "pregúntale a LIA" en publicaciones)
+  // =============================================================== la vitrina
+  let data, tab = "top";
+  function paint() {
+    const list = (tab === "top" ? data.top : data.groups[tab]).slice(0, 9);
+    $("tabs").querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === tab));
+    $("ops").innerHTML = list.length ? list.map((p) => Portada.card(p, { from: "inicio" })).join("")
+      : LIA.emptyState("Hoy no hay nada aquí", "Leo las tiendas cada mañana. Mira otra pestaña o todo el radar.");
+  }
+  $("tabs").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b && data) { tab = b.dataset.k; paint(); } });
+
+  async function shop() {
+    try {
+      data = await Portada.load((s) => ($("wait").textContent = LIA.waitText(s)));
+      $("wait").textContent = "";
+      $("when").textContent = data.when;
+      $("lead").textContent = `Soy LIA, tu vendedora de laptops y celulares. ${data.Whence} revisé ${data.total} equipos de ${data.stores || "varias"} tiendas${data.hour ? " (lectura de las " + data.hour + ")" : ""}: te muestro el precio de cada una, sin descuentos inventados.`;
+      document.querySelectorAll("[data-n]").forEach((el) => { const n = data.groups[el.dataset.n].length; el.textContent = n ? " " + n : ""; });
+      $("tiles").innerHTML = Portada.tiles(data.facets);
+      paint();
+    } catch (e) {
+      $("ops").innerHTML = LIA.errorState(null, "retry");
+      $("retry").addEventListener("click", shop);
+    }
+    $("ops").setAttribute("aria-busy", "false");
+    placeDock();
+  }
+  shop();
+  placeDock();
+
+  // ?q=... llega con una pregunta lista (enlaces "pregúntale a LIA" en publicaciones y en las otras páginas)
   const first = new URLSearchParams(location.search).get("q");
-  if (first) setTimeout(() => ask(first.slice(0, 500)), reduce ? 0 : 900);
-  else fetch(API + "/api/v1/health").catch(() => {});      // despierta al servidor mientras la persona lee
+  if (first) setTimeout(() => ask(first), reduce ? 0 : 500);
+  else if (location.hash === "#chat") openChat({ focus: true });
 }
 </script>
 </body>

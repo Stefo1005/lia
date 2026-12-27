@@ -236,7 +236,7 @@
   addEventListener("storage", () => refreshCounts());
 
   const face = '<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ff4a1c"/><ellipse cx="15" cy="18.5" rx="2.2" ry="3" fill="#fff"/><ellipse cx="25" cy="18.5" rx="2.2" ry="3" fill="#fff"/><path d="M15.5 25.5q4.5 3 9 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-  const fab = () => document.body.insertAdjacentHTML("beforeend", `<a class="ask-fab" href="${esc(link(""))}">${face}<span>Pregúntale a LIA</span></a>`);
+  const fab = () => document.body.insertAdjacentHTML("beforeend", `<a class="ask-fab" href="${esc(link(""))}#chat">${face}<span>Pregúntale a LIA</span></a>`);
 
   // estados: cargando, esperando al servidor, error con reintento, vacío
   const waitText = (s) => s == null ? "" : s < 8 ? "Conectando con LIA…" : `Despertando el servidor… ${s} s. La primera visita del día tarda hasta un minuto.`;
