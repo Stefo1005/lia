@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LIA · Versión B: buscador grande</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/lia.css">
+<link rel="stylesheet" href="../portada.css">
+<style>
+.hero{position:relative;overflow:hidden;padding:clamp(40px,8vw,96px) 0 clamp(28px,5vw,56px);text-align:center}
+.hero::before{content:"";position:absolute;inset:-40% -30% auto;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 22%,transparent),transparent);pointer-events:none}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(40px,7vw,76px)}
+.hero h1 span{color:var(--acc-ink)}
+.hero .lead{margin:14px auto 26px;font-size:clamp(17px,1.8vw,20px)}
+.hero .bigsearch{max-width:720px;margin:0 auto}
+.quick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.quick a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:14.5px}
+.quick a:hover{border-color:var(--ink)}
+.quick small{color:var(--soft);font-weight:500}
+.proof{margin-top:16px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px);scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.chat-demo{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+@media(max-width:820px){.chat-demo{grid-template-columns:minmax(0,1fr)}}
+.phone{max-width:380px;margin-inline:auto;width:100%;padding:16px;border-radius:30px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;gap:10px}
+.msg{padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--chip);font-size:14.5px;max-width:90%}
+.msg.me{justify-self:end;background:var(--ink);color:var(--bg);border-radius:18px 18px 6px 18px}
+.phone .tag{justify-self:center;font-size:12px;color:var(--soft)}
+.band{background:var(--deep);color:#f7efe9;border-radius:28px;padding:clamp(22px,4vw,40px)}
+.band .why{background:transparent;border-color:#3a2d27}
+.band .why p{color:#c9bdb5}
+</style>
+</head>
+<body class="lp" data-base="../../">
+<div class="preview-tag">Versión B de 3 · <a href="../">ver las otras</a></div>
+<header class="hero">
+  <div class="wrap">
+    <h1>¿Qué quieres comprar?<br><span>Yo comparo por ti.</span></h1>
+    <p class="lead">Laptops y celulares en tiendas peruanas: el mismo modelo en cada tienda, su precio y la hora en que lo leí.</p>
+    <form class="bigsearch" id="search" role="search">
+      <label class="sr" for="q">¿Qué quieres comprar?</label>
+      <input id="q" type="search" placeholder="Ej. laptop para la U hasta S/ 2,500" maxlength="300">
+      <button type="submit">Buscar con LIA</button>
+    </form>
+    <div class="quick" id="quick"></div>
+    <p class="proof" id="proof" aria-live="polite"></p>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:0">
+  <section>
+    <div class="sec-head"><div><h2>Lo que encontré <span id="when">hoy</span></h2><p id="sub">Bajadas de precio, el mismo modelo más barato en otra tienda y rebajas que anuncian las tiendas, cada una dicha como es.</p></div>
+      <a class="more" href="../../radar/">Ver todo →</a></div>
+    <div class="rail" id="rail" aria-busy="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><div><h2>Por tipo y presupuesto</h2><p>Con cuántos equipos tengo de cada uno hoy.</p></div></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="sec chat-demo">
+    <div>
+      <h2>¿No sabes cuál elegir?<br>Te lo explico.</h2>
+      <p class="lead">Dime para qué lo quieres y cuánto quieres gastar. Descarto lo que no te sirve y te digo por qué elegí cada equipo, qué le falta y dónde está más barato.</p>
+      <div class="sugs" id="ask" style="margin-top:16px"></div>
+    </div>
+    <div class="phone" aria-label="Ejemplo de conversación">
+      <span class="tag">Ejemplo de conversación</span>
+      <div class="msg me">Laptop para la U que no pase de 2,500</div>
+      <div class="msg">Revisé las laptops hasta S/ 2,500 y descarté las que no te sirven. Esta es la que te recomiendo y por qué… 👇</div>
+      <div class="msg me">¿y cuánto pesa?</div>
+      <div class="msg">La tienda no informa el peso. No lo invento: pregúntalo antes de pagar.</div>
+    </div>
+  </section>
+
+  <section class="sec band">
+    <h2 style="margin-bottom:16px">Por qué comparar conmigo</h2>
+    <div class="whys" id="why"></div>
+  </section>
+</main>
+<footer><div class="wrap">Precios leídos de la web de cada tienda, con la hora de lectura. Confírmalos en la tienda antes de pagar. Nadie paga por salir aquí.</div></footer>
+
+<script src="../../assets/lia.js"></script>
+<script src="../portada.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const { esc, link } = LIA;
+  LIA.nav("inicio"); LIA.fab();
+  Portada.searchTo($("search"));
+  $("ask").innerHTML = Portada.askLinks();
+  $("why").innerHTML = Portada.why();
+
+  async function go() {
+    try {
+      const d = await Portada.load((s) => ($("proof").textContent = LIA.waitText(s)));
+      $("when").textContent = d.when;
+      $("proof").textContent = `${d.Whence} revisé ${d.total} equipos de ${d.stores || "varias"} tiendas${d.hour ? " (lectura de las " + d.hour + ")" : ""}.`;
+      const f = d.facets, L = f.laptops || { under: {} }, S = f.smartphones || { under: {} };
+      $("quick").innerHTML = [
+        ["💻 Laptops", L.total, "radar/?cat=laptops"], ["📱 Celulares", S.total, "radar/?cat=smartphones"],
+        ["🎮 Gamer", L.gaming, "radar/?cat=laptops&gaming=1"], ["Laptops hasta S/ 2,000", L.under["2000"], "radar/?cat=laptops&max=2000"],
+        ["Celulares hasta S/ 1,000", S.under["1000"], "radar/?cat=smartphones&max=1000"],
+      ].filter((x) => x[1] > 0).map(([t, n, p]) => `<a href="${esc(link(p))}">${esc(t)} <small>${n}</small></a>`).join("");
+      $("rail").innerHTML = d.top.slice(0, 10).map((p) => Portada.card(p, { from: "inicio-b", compact: true })).join("")
+        || LIA.emptyState("Hoy no vi cambios", "Leo las tiendas cada mañana.");
+      $("tiles").innerHTML = Portada.tiles(f);
+    } catch (e) {
+      $("rail").innerHTML = LIA.errorState(null, "retry");
+      $("retry").addEventListener("click", go);
+    }
+    $("rail").setAttribute("aria-busy", "false");
+  }
+  go();
+}
+</script>
+</body>
+</html>

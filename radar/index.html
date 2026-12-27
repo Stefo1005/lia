@@ -40,7 +40,10 @@
         <button class="chip" type="button" data-change="" aria-pressed="true">Todo</button>
         <button class="chip" type="button" data-change="bajo" aria-pressed="false">▼ Bajaron<span class="n" data-n="bajaron"></span></button>
         <button class="chip" type="button" data-change="tiendas" aria-pressed="false">🏬 Mismo modelo, varias tiendas<span class="n" data-n="varias_tiendas"></span></button>
+        <button class="chip" type="button" data-change="anunciada" aria-pressed="false">🏷️ Rebaja anunciada por la tienda<span class="n" data-n="anunciadas"></span></button>
         <button class="chip" type="button" data-change="subio" aria-pressed="false">▲ Subieron<span class="n" data-n="subieron"></span></button>
+      </div>
+      <div class="chips" id="active" hidden>
       </div>
     </div>
   </div>
@@ -57,7 +60,14 @@
   LIA.nav("radar"); LIA.fab();
 
   const params = new URLSearchParams(location.search);
-  const state = { change: params.get("cambio") || "", category: params.get("cat") || "", q: params.get("q") || "" };
+  const state = { change: params.get("cambio") || "", category: params.get("cat") || "", q: params.get("q") || "",
+    max: Number(params.get("max")) > 0 ? Number(params.get("max")) : null, gaming: params.get("gaming") === "1" };
+  function paintActive() {
+    const on = [state.max && ["max", `Hasta ${LIA.soles(state.max)} ✕`], state.gaming && ["gaming", "🎮 Gamer ✕"]].filter(Boolean);
+    $("active").hidden = !on.length;
+    $("active").innerHTML = on.map(([k, t]) => `<button class="chip" type="button" aria-pressed="true" data-off="${k}" aria-label="Quitar filtro ${esc(t)}">${esc(t)}</button>`).join("");
+  }
+  paintActive();
   $("q").value = state.q; $("cat").value = state.category;
   const paintChips = () => $("chips").querySelectorAll(".chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.change === state.change));
   paintChips();
@@ -65,6 +75,8 @@
   function item(p) {
     LIA.remember(p);
     const b = p.best, s = p.spread, c = p.change;
+    const a = b.announced;
+    const announced = a && !c && !s ? `<p class="saving">🏷️ La tienda anuncia que antes costaba ${esc(a.before)} (−${a.pct}%). ${a.store_wide ? "Ojo: muestra “precio antes” en casi todo su catálogo." : "Aún no lo verifico con mi historial."}</p>` : "";
     const saving = s ? `<p class="saving">Mismo modelo en ${s.stores} tiendas: de ${esc(s.min)} a ${esc(s.max)}. En <b>${esc(s.cheapest)}</b> te ahorras <b>${esc(s.diff)}</b>.</p>` : "";
     const moved = c ? `<p class="saving">${c.direction === "bajo" ? "Bajó" : "Subió"} de ${esc(c.from)} a <b style="color:var(--${c.direction === "bajo" ? "ok" : "bad"})">${esc(c.to)}</b> el ${esc(LIA.day(c.at))}.</p>` : "";
     return `<article class="pcard">
@@ -72,7 +84,7 @@
       <h3><a href="${esc(LIA.link("producto/?id=" + encodeURIComponent(p.id)))}">${esc(p.title)}</a></h3>
       ${p.specs ? `<p class="specs">${esc(p.specs)}</p>` : ""}
       <div class="badges">${LIA.change(c)}${LIA.spread(s)}${LIA.coverage(p.coverage)}${LIA.fresh(b)}${LIA.stock(b)}</div>
-      ${moved}${saving}
+      ${moved}${saving}${announced}
       <div class="bottom"><div class="price-row"><div>
           <div class="price">${esc(b.price)}</div>
           <div class="sub">en <b>${esc(b.merchant)}</b> · visto el ${esc(seen(b.seen_at))}</div>
@@ -84,8 +96,10 @@
   let seq = 0;
   async function load() {
     const my = ++seq;
-    const qs = new URLSearchParams({ ...(state.change && { change: state.change }), ...(state.category && { category: state.category }), ...(state.q && { q: state.q }), limit: 60 });
-    history.replaceState(null, "", "?" + new URLSearchParams({ ...(state.change && { cambio: state.change }), ...(state.category && { cat: state.category }), ...(state.q && { q: state.q }), ...(params.get("api") && { api: params.get("api") }) }));
+    const qs = new URLSearchParams({ ...(state.change && { change: state.change }), ...(state.category && { category: state.category }), ...(state.q && { q: state.q }),
+      ...(state.max && { max_price: state.max }), ...(state.gaming && { gaming: "true" }), limit: 60 });
+    history.replaceState(null, "", "?" + new URLSearchParams({ ...(state.change && { cambio: state.change }), ...(state.category && { cat: state.category }), ...(state.q && { q: state.q }),
+      ...(state.max && { max: state.max }), ...(state.gaming && { gaming: "1" }), ...(params.get("api") && { api: params.get("api") }) }));
     $("list").setAttribute("aria-busy", "true");
     if (!$("list").querySelector(".skel")) $("list").innerHTML = '<div class="grid"><div class="skel"></div><div class="skel"></div></div>';
     try {
@@ -94,7 +108,7 @@
       $("cov").hidden = false;
       $("cov").innerHTML = `<span aria-hidden="true">⏳</span><span>${esc(r.coverage.text)} Hoy te muestro cambios observados y diferencias entre tiendas, no "ofertas".</span>`;
       document.querySelectorAll("[data-n]").forEach((el) => (el.textContent = r.counts[el.dataset.n] ? " " + r.counts[el.dataset.n] : ""));
-      const what = { bajo: "bajaron de precio", subio: "subieron de precio", tiendas: "están en más de una tienda" }[state.change];
+      const what = { bajo: "bajaron de precio", subio: "subieron de precio", tiendas: "están en más de una tienda", anunciada: "tienen una rebaja anunciada por la tienda" }[state.change];
       $("summary").textContent = r.items.length
         ? (what ? `${r.items.length} equipos ${what}.` : `${r.counts.productos} equipos seguidos · ${r.counts.bajaron} bajaron · ${r.counts.varias_tiendas} en varias tiendas.`)
         : "";
@@ -116,6 +130,10 @@
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest(".chip"); if (!b) return;
     state.change = b.dataset.change; paintChips(); load();
+  });
+  $("active").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-off]"); if (!b) return;
+    state[b.dataset.off] = b.dataset.off === "gaming" ? false : null; paintActive(); load();
   });
   $("cat").addEventListener("change", () => { state.category = $("cat").value; load(); });
   $("form").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("q").value.trim(); load(); });
