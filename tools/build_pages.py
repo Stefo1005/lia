@@ -212,16 +212,20 @@ def card(p: dict, href: str, base: str) -> str:
 def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]], stores: int) -> str:
     base = "../../"
     b, offers = d["best"], [o for o in d["offers"] if o["price_value"] is not None]
+    buyable = [o for o in offers if o["stock_code"] != "out_of_stock" and o["currency"] == "PEN"]
+    prices = [o["price_value"] for o in buyable]            # para el "desde" del título y la descripción
+    n = len({o["merchant"] for o in buyable})               # tiendas sin "agotado" (stock confirmado o por confirmar)
+    cheapest = min(buyable, key=lambda o: o["price_value"])
     # "el menor precio" solo entre ofertas en soles con stock confirmado y lectura reciente (igual que la ficha en vivo)
     ok = [o for o in offers if o["currency"] == "PEN" and o["stock_code"] == "in_stock" and o.get("freshness") == "fresh"]
-    n = len({o["merchant"] for o in ok})
+    n_ok = len({o["merchant"] for o in ok})
     # la oferta principal del radar es la que tiene stock y lectura más reciente; no siempre la más barata
     if not any(o["offer_id"] == b.get("offer_id") for o in ok):
         label = "Precio publicado por " + e(b["merchant"]) + " · stock o precio por confirmar"
-    elif n == 1:
+    elif n_ok == 1:
         label = "Precio publicado por " + e(b["merchant"])
     elif b["price_value"] == min(o["price_value"] for o in ok):
-        label = f"El menor precio entre {n} tiendas con stock"
+        label = f"El menor precio entre {n_ok} tiendas con stock"
     else:
         label = "Precio con stock y lectura más reciente"
     nav, bc = crumbs([("Inicio", ""), (cat["name"], cat["path"]), (d["title"], None)], base)
@@ -264,8 +268,8 @@ def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]],
              + "".join(f'<li><a href="{v["href"]}">{e(v["title"])}</a></li>' for v in variants)
              + "</ul></section>") if variants else ""
     title = f'{d["title"]}: precio en Perú desde {soles(min(prices))}'
-    desc = (f'{d["title"]} en {n} tienda{"s" if n != 1 else ""} de Perú desde {soles(min(prices))} en {b["merchant"]} '
-            f'(leído el {day(b["seen_at"])}). Precio en cada tienda, especificaciones y '
+    desc = (f'{d["title"]} en {n} tienda{"s" if n != 1 else ""} de Perú desde {soles(cheapest["price_value"])} en {cheapest["merchant"]} '
+            f'(leído el {day(cheapest["seen_at"])}). Precio en cada tienda, especificaciones y '
             + ('si le corre lo que usas.' if known else 'lo que la tienda no informa.'))
     product_ld = {"@context": "https://schema.org", "@type": "Product", "name": d["title"],
                   "description": d.get("specs") or d["title"],
