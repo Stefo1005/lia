@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Promos de tecnología analizadas · LIA</title>
+<meta name="description" content="Promociones de laptops y celulares en Perú, revisadas a mano: te digo si de verdad convienen comparando con el precio sin condiciones en otras tiendas y con el historial de precios.">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lia.css?v=20261229e">
+<style>
+.promo .store{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.promo h3{margin-top:4px}
+.pp{margin-top:12px;padding:12px;border-radius:14px;background:var(--chip)}
+.pp .lab{font-size:12.5px;font-weight:700;color:var(--soft)}
+.pp .big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:32px;line-height:1.1}
+.pp .cond{margin-top:4px;font-weight:700;color:var(--warn)}
+.pp .reg{margin-top:4px;font-size:13.5px;color:var(--soft)}
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:12px;font-size:14px}
+.ficha dt{color:var(--soft)}
+.ficha dd{margin:0}
+.lia{margin-top:12px;border-left:3px solid var(--acc);padding:4px 0 4px 12px;font-size:14.5px}
+.lia b.t{display:block;margin-bottom:4px}
+.lia ul{margin:4px 0 0;padding-left:18px}
+.checked{margin-top:12px;font-size:12.5px;color:var(--soft)}
+.report{margin-top:10px;font-size:13.5px}
+.report summary{cursor:pointer;color:var(--soft);min-height:36px;display:flex;align-items:center}
+.report select{min-height:40px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;padding:6px 10px;margin:6px 8px 6px 0}
+</style>
+</head>
+<body class="lp" data-base="../">
+<main class="wrap">
+  <h1>Promos de tecnología, analizadas</h1>
+  <p class="lead">Cada semana elijo promociones de laptops y celulares en Perú y te digo si de verdad convienen: comparo con lo que cuesta <b>sin condiciones</b> en otras tiendas y con el historial de precios. Las tiendas no pagan por aparecer aquí.</p>
+  <p class="sub" style="margin-top:8px">Un precio "con tarjeta", "pagando con Yape" o "en tienda física" solo vale si cumples esa condición: lo marco aparte y nunca lo cuento como el precio más bajo.</p>
+  <div id="out" style="margin-top:18px"><div class="skel" style="min-height:220px"></div></div>
+</main>
+
+<script src="../assets/lia.js?v=20261227b"></script>
+<script>
+{
+  const { esc, get, API } = LIA;
+  const out = document.getElementById("out");
+  LIA.nav(null); LIA.fab();
+  const CH = { web: "Web", tienda_fisica: "Solo tienda física", web_y_tienda: "Web y tienda física" };
+  const VERDICT = {
+    conviene: ["ok", "🟢 Conviene"],
+    conviene_si_cumples: ["warn", "🟡 Conviene solo si cumples la condición"],
+    hay_mejor: ["bad", "⚠️ Hay una opción igual o más barata"],
+    hay_mejor_sin_condiciones: ["bad", "⚠️ Sin condiciones lo encuentras igual o más barato"],
+    sin_comparacion: ["unv", "⏳ Aún no lo puedo comparar"],
+  };
+  const fecha = (iso) => new Date(iso + "T12:00:00-05:00").toLocaleDateString("es-PE", { day: "numeric", month: "long" });
+
+  function card(p, reasons) {
+    const a = p.analysis, [cls, label] = VERDICT[a ? a.verdict : "sin_comparacion"];
+    const facts = a ? a.facts : ["Todavía no tengo este modelo en las tiendas que leo, así que no puedo compararlo."];
+    return `<article class="pcard promo" data-promo="${esc(p.id)}">
+      <span class="store">${esc(p.store)}</span>
+      <h3>${esc(p.title)}</h3>
+      <div class="badges"><span class="badge ${cls}">${esc(label)}</span>${p.stock_informed ? "" : '<span class="badge unk">Stock no informado</span>'}</div>
+      <div class="pp">
+        <div class="lab">${p.price_kind === "normal" ? "Precio de promoción" : "Precio con condición"}</div>
+        <div class="big">${esc(p.promo_price)}</div>
+        ${p.condition ? `<div class="cond">Solo ${esc(p.condition)}</div>` : ""}
+        ${p.regular_price ? `<div class="reg">Precio regular publicado por ${esc(p.store)}: ${esc(p.regular_price)} (−${p.discount_pct}% según la tienda)</div>` : ""}
+      </div>
+      <dl class="ficha">
+        <dt>Vigencia</dt><dd>Del ${esc(fecha(p.valid_from))} al ${esc(fecha(p.valid_until))}</dd>
+        <dt>Stock</dt><dd>${esc(p.stock)}</dd>
+        <dt>Dónde</dt><dd>${esc(CH[p.channel] || p.channel)}</dd>
+        <dt>Envío</dt><dd>${esc(p.shipping || "No informado: revísalo en la tienda")}</dd>
+        <dt>Condiciones</dt><dd><a href="${esc(p.terms_url)}" target="_blank" rel="nofollow noopener">Condiciones completas en la fuente</a></dd>
+      </dl>
+      <div class="lia"><b class="t">Lo que veo yo</b><ul>${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>${p.lia_note ? `<p style="margin-top:6px">${esc(p.lia_note)}</p>` : ""}</div>
+      <div class="acts">
+        <a class="btn primary small" href="${esc(API + p.go)}" target="_blank" rel="nofollow noopener">Ver en ${esc(p.store)} →</a>
+        ${p.product_id ? `<a class="btn small" data-compare href="${esc(LIA.link("producto/?id=" + p.product_id))}">Comparar en LIA</a>` : ""}
+      </div>
+      <p class="checked">Revisado por una persona el ${esc(LIA.seen(p.verified_at))}. Es cuándo lo comprobé en la fuente, no una garantía de que siga igual: confirma precio, stock y condiciones en la tienda antes de pagar.</p>
+      <details class="report"><summary>¿Algo no cuadra? Avísame</summary>
+        <select aria-label="Qué está mal">${Object.entries(reasons).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join("")}</select>
+        <button class="btn small" type="button" data-report>Enviar</button>
+        <p class="alert-msg" role="status" aria-live="polite"></p>
+      </details>
+    </article>`;
+  }
+
+  function bind() {
+    out.querySelectorAll("[data-compare]").forEach((a) => a.addEventListener("click", () => {
+      const id = a.closest("[data-promo]").dataset.promo;
+      try { navigator.sendBeacon(API + "/api/v1/promos/" + encodeURIComponent(id) + "/compare"); } catch (_) {}
+    }));
+    out.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", async () => {
+      const box = b.closest("[data-promo]"), msg = box.querySelector(".alert-msg");
+      b.disabled = true;
+      try {
+        const r = await fetch(API + "/api/v1/promos/" + encodeURIComponent(box.dataset.promo) + "/report", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: box.querySelector("select").value }) });
+        const d = await r.json().catch(() => ({}));
+        msg.textContent = r.ok ? d.message : "No pude enviarlo. Inténtalo en un momento.";
+      } catch (_) { msg.textContent = "No pude enviarlo. Inténtalo en un momento."; b.disabled = false; }
+    }));
+  }
+
+  async function load() {
+    let d;
+    try { d = await get("/api/v1/promos", { onWait: (s) => (out.innerHTML = `<p class="sub">${esc(LIA.waitText(s))}</p>`) }); }
+    catch (e) { out.innerHTML = LIA.errorState(e.message, "retry"); document.getElementById("retry").onclick = load; return; }
+    if (!d.items.length) {
+      out.innerHTML = LIA.emptyState("Esta semana todavía no hay promos revisadas", "Las publico solo después de comprobarlas en la tienda. Mientras tanto, mira cómo se mueven los precios en el radar.",
+        `<a class="btn" href="${esc(LIA.link("radar/"))}">Ir al radar</a>`);
+      return;
+    }
+    // primero lo que conviene; al final lo que se puede conseguir igual o más barato sin condiciones
+    const ORDER = ["conviene", "conviene_si_cumples", "sin_comparacion", "hay_mejor", "hay_mejor_sin_condiciones"];
+    const rank = (p) => ORDER.indexOf(p.analysis ? p.analysis.verdict : "sin_comparacion");
+    const items = [...d.items].sort((x, y) => rank(x) - rank(y));
+    out.innerHTML = `<div class="grid">${items.map((p) => card(p, d.report_reasons)).join("")}</div>`;
+    bind();
+  }
+  load();
+}
+</script>
+</body>
+</html>
