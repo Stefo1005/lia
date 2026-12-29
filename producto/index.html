@@ -110,7 +110,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
       <div class="hero-p">
         <div>
           ${LIA.photo(p)}
-          ${LIA.imageUrl(p) ? '<p class="sub" style="font-size:12.5px;margin:6px 0 10px">Foto publicada por la tienda. A veces usan la misma para varias versiones del modelo: guíate por las especificaciones.</p>' : ""}
+          ${LIA.imageUrl(p) ? `<p class="sub" style="font-size:12.5px;margin:6px 0 10px">${p.variants?.length    // con otras versiones, la foto puede ser de una de ellas
+            ? "Imagen publicada por la tienda; puede ser referencial para esta versión. Verifica las especificaciones."
+            : "Foto publicada por la tienda."}</p>` : ""}
           <span class="kind" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">${esc(p.kind)}${p.brand ? " · " + esc(p.brand) : ""}</span>
           <h1 style="font-size:clamp(28px,4.4vw,44px);margin-top:4px">${esc(p.title)}</h1>
           ${p.specs ? `<p class="lead">${esc(p.specs)}</p>` : ""}

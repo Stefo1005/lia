@@ -264,6 +264,9 @@ def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]],
         ask.append(f"¿Le corre Valorant al {short}?")
     sim = "".join(card(p, href, base) for p, href in similar)
     variants = [v for v in d.get("variants") or [] if v.get("href")]
+    # con otras versiones del modelo, la foto puede ser de una de ellas (no hay dato que confirme el SKU exacto)
+    photo_note = ("Imagen publicada por la tienda; puede ser referencial para esta versión. Verifica las especificaciones."
+                  if d.get("variants") else "Foto publicada por la tienda.")
     other = ('<section class="psec"><h2>Otras versiones</h2><ul class="plinks">'
              + "".join(f'<li><a href="{v["href"]}">{e(v["title"])}</a></li>' for v in variants)
              + "</ul></section>") if variants else ""
@@ -281,7 +284,7 @@ def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]],
 <div class="pp">
   <div>
     {photo(d, "pp-pic")}
-    {'<p class="sub pp-note">Foto publicada por la tienda. A veces usan la misma para varias versiones del modelo: guíate por las especificaciones.</p>' if https((d.get("image") or {}).get("url")) else ""}
+    {f'<p class="sub pp-note">{photo_note}</p>' if https((d.get("image") or {}).get("url")) else ""}
   </div>
   <div>
     <span class="kind">{e(d["kind"])}{" · " + e(d["brand"]) if d.get("brand") else ""}</span>
