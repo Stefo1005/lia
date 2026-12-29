@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis alertas · LIA</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/lia.css?v=20261229">
+<style>
+.lp main.wrap{max-width:640px;padding-top:28px;padding-bottom:60px}
+.box{margin-top:18px;padding:18px;border-radius:20px;border:1px solid var(--line);background:var(--card)}
+.box h2{font-size:22px;margin-bottom:6px}
+.box .acts{margin-top:12px}
+.alist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.alist li{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.danger{border-color:var(--bad);color:var(--bad)}
+</style>
+</head>
+<body class="lp" data-base="../../">
+<main class="wrap" id="main" aria-busy="true">
+  <h1>Mis alertas</h1>
+  <div id="out"><p class="sub">Cargando…</p></div>
+</main>
+<script src="../../assets/lia.js?v=20261229"></script>
+<script src="../../assets/alertas.js?v=20261229"></script>
+<script>
+{
+  // Sin cuenta ni contraseña: el enlace del último correo de LIA es la llave (vence a los 180 días).
+  const { esc, get, link } = LIA;
+  LIA.nav("");
+  const t = new URLSearchParams(location.search).get("t") || "";
+  history.replaceState(null, "", location.pathname);
+  const out = document.getElementById("out");
+  const expired = () => { out.innerHTML = LIA.emptyState("El enlace venció o no es válido", "Usa el enlace del último correo que te envió LIA.", `<a class="btn" href="${esc(link(""))}">Ir a LIA</a>`); };
+  const act = (action, alert_id) => LIAAlerts.post("/api/v1/alerts/manage", { t, action, alert_id });
+
+  async function load() {
+    let m;
+    try { m = await get("/api/v1/alerts/manage?t=" + encodeURIComponent(t), { onWait: (s) => (out.innerHTML = `<p class="sub">${esc(LIA.waitText(s))}</p>`) }); }
+    catch (e) { expired(); return; }
+    const alerts = m.alerts.map((a) => `<li><b>${esc(a.title)}</b><br><span class="sub">${a.status === "active" ? "Activa: te aviso " + esc(a.condition) : "Ya te avisé: cerrada"}</span>
+      ${a.status === "active" ? `<div class="acts"><button class="btn small" data-cancel="${esc(a.id)}" type="button">Cancelar esta alerta</button></div>` : ""}</li>`).join("");
+    out.innerHTML = `<p class="lead">Correo: <b>${esc(m.email)}</b></p>
+      <div class="box"><h2>Alertas de precio</h2>${alerts ? `<ul class="alist">${alerts}</ul>` : '<p class="sub">No tienes alertas activas.</p>'}
+        ${m.alerts.some((a) => a.status === "active") ? '<div class="acts"><button class="btn small" data-do="cancel_all" type="button">Cancelar todas</button></div>' : ""}</div>
+      <div class="box"><h2>Resumen semanal y promociones</h2>
+        ${m.promos ? '<p>Lo tienes activado.</p><div class="acts"><button class="btn small" data-do="promos_off" type="button">Dejar de recibir promociones</button></div>' : '<p class="sub">No lo recibes.</p>'}
+        <p class="sub">Quitar las promociones no cancela tus alertas, y cancelar alertas no cambia las promociones.</p></div>
+      <div class="box"><h2>Borrar mis datos</h2><p class="sub">Borro tu correo y todas tus alertas. Solo queda una constancia sin tu correo de que pediste la baja.</p>
+        <div class="acts"><button class="btn small danger" data-do="delete" type="button">Borrar mis datos</button></div></div>
+      <p class="alert-msg" id="msg" role="status"></p>`;
+  }
+  out.addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-do], button[data-cancel]");
+    if (!b) return;
+    const action = b.dataset.cancel ? "cancel" : b.dataset.do;
+    if (action === "delete" && !confirm("¿Borrar tu correo y todas tus alertas? No se puede deshacer.")) return;
+    b.disabled = true;
+    try {
+      await act(action, b.dataset.cancel);
+      if (action === "delete") { out.innerHTML = `<div class="box"><h2>Listo, borré tus datos</h2><p>Ya no tengo tu correo ni tus alertas.</p></div>`; return; }
+      await load();
+      LIA.toast?.("Listo");
+    } catch (err) { document.getElementById("msg").textContent = err.message; b.disabled = false; }
+  });
+  t ? load() : expired();
+  document.getElementById("main").setAttribute("aria-busy", "false");
+}
+</script>
+</body>
+</html>

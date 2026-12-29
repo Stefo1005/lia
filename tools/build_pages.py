@@ -34,7 +34,7 @@ from pathlib import Path
 API = os.environ.get("LIA_API", "https://lia-api-zl2k.onrender.com").rstrip("/")
 SITE = "https://stefo1005.github.io/lia/"
 ROOT = Path(__file__).resolve().parent.parent
-V = "20261228"                      # versión de los estilos y scripts compartidos
+V = "20261229"                      # versión de los estilos y scripts compartidos
 PACE = float(os.environ.get("LIA_PACE", "2.2"))   # la API acepta 30 consultas por minuto por visitante
 LIMA = timezone(timedelta(hours=-5))
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
@@ -164,6 +164,7 @@ def page(*, path: str, title: str, desc: str, body: str, image: str | None = Non
   <p>LIA · vendedora con IA · Lima, Perú. Precios, stock y fotos según lo que publica cada tienda, con la hora en que se leyó: confírmalos en la tienda antes de pagar. Nadie paga por salir aquí.</p>
 </div></footer>
 <script src="{base}assets/lia.js?v={V}"></script>
+<script src="{base}assets/alertas.js?v={V}" defer></script>
 <script>LIA.nav(""); LIA.fab();</script>
 </body>
 </html>
@@ -214,6 +215,10 @@ def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]],
     buyable = [o for o in offers if o["stock_code"] != "out_of_stock" and o["currency"] == "PEN"]
     prices = [o["price_value"] for o in buyable]
     n = len({o["merchant"] for o in buyable})
+    # la oferta principal del radar es la que tiene stock y lectura más reciente; no siempre la más barata
+    label = ("Precio publicado por " + e(b["merchant"]) if n == 1
+             else f"El menor precio entre {n} tiendas" if b["price_value"] == min(prices)
+             else "Precio con stock y lectura más reciente")
     nav, bc = crumbs([("Inicio", ""), (cat["name"], cat["path"]), (d["title"], None)], base)
     rows = "".join(
         f'<tr><td><b>{e(o["merchant"])}</b></td><td class="num">{e(o["price"])}</td><td>{e(o["stock"])}</td>'
@@ -274,12 +279,13 @@ def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]],
     <h1>{e(d["title"])}</h1>
     {f'<p class="lead">{e(d["specs"])}</p>' if d.get("specs") else ""}
     <div class="buybox">
-      <div class="sub">{"El menor precio entre " + str(n) + " tiendas" if n > 1 else "Precio publicado por " + e(b["merchant"])}</div>
+      <div class="sub">{label}</div>
       <div class="price">{e(b["price"])}</div>
       <div class="sub">en <b>{e(b["merchant"])}</b> · {e(b["stock"])} · leído el {e(day(b["seen_at"]))}, {e(hour(b["seen_at"]))}</div>
       <div class="sub">Leo {stores} tiendas peruanas; este modelo está con stock en {n if n > 1 else "una"}.</div>
       {f'<div class="sub note">{e(b["source_note"])}: confírmalo antes de pagar.</div>' if b.get("source_note") else ""}
       <a class="btn primary" href="{e(go(b["url"]))}" target="_blank" rel="nofollow noopener">Ir a {e(b["merchant"])} →</a>
+      <div data-alert-product="{e(d["id"])}"></div>
     </div>
   </div>
 </div>

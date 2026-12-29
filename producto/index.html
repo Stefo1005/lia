@@ -35,6 +35,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
 </main>
 
 <script src="../assets/lia.js?v=20261227b"></script>
+<script src="../assets/alertas.js?v=20261229" defer></script>
 <script>
 {
   const { esc, get, go, seen, badge } = LIA;
@@ -88,6 +89,13 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
     </section>`;
   }
 
+  // la oferta principal es la que tiene stock y lectura más reciente; "el menor precio" solo si de verdad lo es
+  function priceLabel(p) {
+    const ok = p.offers.filter((o) => o.price_value != null && o.currency === "PEN" && o.stock_code !== "out_of_stock");
+    const stores = new Set(ok.map((o) => o.merchant)).size;
+    if (stores <= 1) return "Precio publicado por " + esc(p.best.merchant);
+    return p.best.price_value === Math.min(...ok.map((o) => o.price_value)) ? `El menor precio entre ${stores} tiendas` : "Precio con stock y lectura más reciente";
+  }
   function render(p) {
     LIA.remember(p);
     document.title = p.title + " · LIA";
@@ -105,11 +113,12 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
           <div class="acts">${LIA.actions(p, "ficha").replace(/<a class="btn small"[^>]*>Ver ficha<\/a>/, "")}</div>
         </div>
         <aside class="buybox" aria-label="Mejor precio observado">
-          <div class="sub" style="margin-top:0">Mejor precio que vi</div>
+          <div class="sub" style="margin-top:0">${priceLabel(p)}</div>
           <div class="price">${esc(b.price)}</div>
           <div class="sub">en <b>${esc(b.merchant)}</b> · ${esc(b.stock)} · visto el ${esc(seen(b.seen_at))}</div>
           ${decide(p)}
           <div class="acts"><a class="btn primary" href="${esc(go(b.url, "ficha"))}" target="_blank" rel="noopener">Ir a ${esc(b.merchant)} →</a></div>
+          <div data-alert-product="${esc(p.id)}"></div>
         </aside>
       </div>
 
@@ -150,6 +159,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
     const note = document.createElement("p"); note.className = "sub wait"; main.append(note);
     try {
       render(await get("/api/v1/products/" + id, { onWait: (s) => (note.textContent = LIA.waitText(s)) }));
+      window.LIAAlerts?.mount(main);       // "Avísame si baja": solo si las alertas por correo están activas
     } catch (e) {
       main.innerHTML = e.status === 404
         ? LIA.emptyState("Ya no veo este equipo", "Puede que la tienda lo haya retirado. Si lo tenías guardado, puedes quitarlo.", `<a class="btn" href="${LIA.esc(LIA.link("radar/"))}">Ir al radar</a>`)
