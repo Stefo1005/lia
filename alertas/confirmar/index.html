@@ -26,7 +26,7 @@
   <div id="out"><p class="sub">Cargando…</p></div>
 </main>
 <script src="../../assets/lia.js?v=20261229"></script>
-<script src="../../assets/alertas.js?v=20261229c"></script>
+<script src="../../assets/alertas.js?v=20261229d"></script>
 <script>
 {
   // El enlace del correo solo muestra la alerta; se activa con el botón (los antivirus de correo abren enlaces solos).
@@ -40,6 +40,7 @@
   // Promociones: una acción aparte, con su casilla desmarcada y su propio botón. Nunca junto con la alerta.
   async function promoOffer(manageToken) {
     const s = await LIAAlerts.getStatus();
+    if (!s.promos_enabled) return "";                      // apagadas en el servidor: no se ofrecen
     return `<div class="box" id="promoBox"><h2>¿También quieres promociones? (opcional)</h2>
       <label class="ck"><input type="checkbox" id="promoCk"><span>${esc(s.texts.promos)}</span></label>
       <div class="acts"><button class="btn small" id="promoOk" type="button" disabled>Aceptar promociones</button></div>

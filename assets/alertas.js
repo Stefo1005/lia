@@ -21,7 +21,7 @@
       <label>Avísame si llega a (opcional; si lo dejas vacío, te aviso con cualquier bajada)<input type="number" name="target" min="1" max="100000" step="1" inputmode="numeric" placeholder="S/" aria-describedby="${id}-msg"></label>
       <label class="ck"><input type="checkbox" name="accept" aria-describedby="${id}-msg"><span>${esc(s.texts.alerts)}</span></label>
       <p class="sub alert-notice">${esc(s.notice)} <a href="${esc(s.policy_url)}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
-      <p class="sub">Tu correo no se envía a la IA. Se usa para gestionar esta alerta y enviarte los mensajes que pidas. Las promociones son aparte y opcionales: te las ofrezco después de confirmar.</p>
+      <p class="sub">Tu correo no se envía a la IA. Se usa para gestionar esta alerta y enviarte los mensajes que pidas.${s.promos_enabled ? " Las promociones son aparte y opcionales: te las ofrezco después de confirmar." : ""}</p>
       <button class="btn primary" type="submit">Solicitar alerta</button>
       <p class="alert-msg" id="${id}-msg" role="status" aria-live="polite"></p>
     </form></details>`;
