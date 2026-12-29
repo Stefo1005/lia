@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estado de las lecturas · LIA</title>
+<meta name="description" content="Cuándo leyó LIA por última vez cada tienda y si la lectura está al día.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lia.css?v=20261229e">
+<style>
+.st{display:grid;gap:10px;margin-top:18px}
+.st .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 14px}
+.st .row b{font-size:15.5px}
+.st .row .sub{margin:2px 0 0;font-size:13px}
+</style>
+</head>
+<body class="lp" data-base="../">
+<main class="wrap">
+  <h1>Estado de las lecturas</h1>
+  <p class="lead">Leo cada tienda una vez al día. Si una lectura falla, trae datos raros o se atrasa, la tienda sale de "Bajaron de precio" hasta que vuelva a estar bien.</p>
+  <div id="out" class="st"><div class="skel" style="min-height:160px"></div></div>
+</main>
+
+<script src="../assets/lia.js?v=20261227b"></script>
+<script>
+{
+  const { esc, get } = LIA;
+  const out = document.getElementById("out");
+  LIA.nav(null);
+  const CLS = { ok: "ok", revisar: "ok", retenida: "warn", falla: "bad", atrasada: "bad", pausada: "unv" };
+  async function load() {
+    let d;
+    try { d = await get("/api/v1/estado", { onWait: (s) => (out.innerHTML = `<p class="sub">${esc(LIA.waitText(s))}</p>`) }); }
+    catch (e) { out.innerHTML = LIA.errorState(e.message, "retry"); document.getElementById("retry").onclick = load; return; }
+    out.innerHTML = d.sources.map((s) => `<div class="row"><div><b>${esc(s.store)}</b>
+        <p class="sub">${s.last_ok ? "Última lectura buena: " + esc(LIA.seen(s.last_ok)) : "Todavía sin lectura"}${s.offers != null ? " · " + esc(s.offers) + " productos" : ""}</p></div>
+        <span class="badge ${CLS[s.state] || "unv"}">${esc(s.label)}</span></div>`).join("");
+  }
+  load();
+}
+</script>
+</body>
+</html>

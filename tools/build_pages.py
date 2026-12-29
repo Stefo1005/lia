@@ -160,7 +160,7 @@ def page(*, path: str, title: str, desc: str, body: str, image: str | None = Non
 {body}
 </main>
 <footer class="pfoot"><div class="wrap">
-  <nav aria-label="Secciones"><a href="{base}">Inicio</a><a href="{base}laptops/">Laptops</a><a href="{base}celulares/">Celulares</a><a href="{base}laptops-gamer/">Laptops gamer</a><a href="{base}radar/">Radar de precios</a><a href="{base}lectura/">Cómo leo las tiendas</a><a href="{base}tiendas/">Para tiendas</a></nav>
+  <nav aria-label="Secciones"><a href="{base}">Inicio</a><a href="{base}laptops/">Laptops</a><a href="{base}celulares/">Celulares</a><a href="{base}laptops-gamer/">Laptops gamer</a><a href="{base}radar/">Radar de precios</a><a href="{base}bajadas/">Bajaron de precio</a><a href="{base}lectura/">Cómo leo las tiendas</a><a href="{base}tiendas/">Para tiendas</a></nav>
   <p>LIA · vendedora con IA · Lima, Perú. Precios, stock y fotos según lo que publica cada tienda, con la hora en que se leyó: confírmalos en la tienda antes de pagar. Nadie paga por salir aquí.</p>
 </div></footer>
 <script src="{base}assets/lia.js?v={V}"></script>
@@ -451,7 +451,7 @@ def main() -> None:
                                                 encoding="utf-8", newline="\n")
 
     lastmod = lima(read).date().isoformat()
-    urls = ["", "radar/", "comparar/", "lectura/", "tiendas/"] + [CATS[k]["path"] for k, g in groups.items() if g] \
+    urls = ["", "radar/", "bajadas/", "comparar/", "lectura/", "tiendas/"] + [CATS[k]["path"] for k, g in groups.items() if g] \
         + sorted(paths.values())
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

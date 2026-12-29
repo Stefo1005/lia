@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bajaron de precio: laptops y celulares en Perú · LIA</title>
+<meta name="description" content="Laptops y celulares que bajaron de precio esta semana en tiendas de Perú, con el precio anterior que LIA vio y la fecha de cada lectura. Se actualiza solo cada día.">
+<meta name="theme-color" content="#ff4a1c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23ff4a1c'/%3E%3Cpath d='M11 10v20h12' stroke='%23fff' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='28.5' cy='13.5' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/lia.css?v=20261229e">
+<style>
+.drop .store{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}
+.drop h3{margin-top:4px}
+.pp{margin-top:12px;padding:12px;border-radius:14px;background:var(--chip)}
+.pp .big{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:32px;line-height:1.1}
+.pp .was{margin-top:4px;font-size:14px;color:var(--soft)}
+.pp .was s{color:var(--soft)}
+.lia{margin-top:12px;border-left:3px solid var(--acc);padding:4px 0 4px 12px;font-size:14.5px}
+.lia ul{margin:4px 0 0;padding-left:18px}
+.note{margin-top:12px;font-size:12.5px;color:var(--soft)}
+.report{margin-top:10px;font-size:13.5px}
+.report summary{cursor:pointer;color:var(--soft);min-height:36px;display:flex;align-items:center}
+.report select{min-height:40px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;padding:6px 10px;margin:6px 8px 6px 0}
+</style>
+</head>
+<body class="lp" data-base="../">
+<main class="wrap">
+  <h1>Bajaron de precio esta semana</h1>
+  <p class="lead">Laptops y celulares que <b>bajaron de precio en los últimos 7 días</b> en las tiendas que leo cada mañana. El "antes" es el precio que <b>yo vi</b> en esa tienda, no el que ella anuncia.</p>
+  <p class="sub" style="margin-top:8px">Son precios observados, no promociones de la tienda: no sé hasta cuándo duran. Solo muestro lo que sigue en stock y lo que leí hace poco. Las tiendas no pagan por aparecer aquí. <a href="../estado/">Estado de las lecturas</a></p>
+  <div id="out" style="margin-top:18px"><div class="skel" style="min-height:220px"></div></div>
+</main>
+
+<script src="../assets/lia.js?v=20261227b"></script>
+<script>
+{
+  const { esc, get, API } = LIA;
+  const out = document.getElementById("out");
+  LIA.nav(null); LIA.fab();
+  const DEAL = { oferta_real: "ok", rebaja_leve: "ok", precio_habitual: "unv", mas_caro: "bad", descuento_dudoso: "warn" };
+
+  function card(p, reasons) {
+    const deal = p.deal ? `<span class="badge ${DEAL[p.deal.level] || "unv"}" title="${esc(p.deal.reason || "")}">${esc(p.deal.label)}</span>` : "";
+    return `<article class="pcard drop" data-offer="${esc(p.offer_id)}">
+      ${LIA.photo(p)}
+      <span class="store">${esc(p.store)}</span>
+      <h3><a href="${esc(LIA.link("producto/?id=" + p.product_id))}">${esc(p.title)}</a></h3>
+      <p class="specs">${esc(p.specs || "")}</p>
+      <div class="badges"><span class="badge down">▼ ${esc(Math.abs(p.pct).toFixed(1))}%</span>${deal}</div>
+      <div class="pp">
+        <div class="big">${esc(p.price)}</div>
+        <div class="was">Antes <s>${esc(p.before)}</s> · bajó ${esc(p.saving)} el ${esc(LIA.day(p.dropped_at))}</div>
+      </div>
+      ${p.facts.length ? `<div class="lia"><ul>${p.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
+      <div class="acts">
+        <a class="btn primary small" href="${esc(API + p.url)}" target="_blank" rel="nofollow noopener">Ver en ${esc(p.store)} →</a>
+        <a class="btn small" href="${esc(LIA.link("producto/?id=" + p.product_id))}">Comparar tiendas</a>
+      </div>
+      <p class="note">${esc(p.note)}</p>
+      <details class="report"><summary>¿Algo no cuadra? Avísame</summary>
+        <select aria-label="Qué está mal">${Object.entries(reasons).map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join("")}</select>
+        <button class="btn small" type="button" data-report>Enviar</button>
+        <p class="alert-msg" role="status" aria-live="polite"></p>
+      </details>
+    </article>`;
+  }
+
+  function bind() {
+    out.querySelectorAll("[data-report]").forEach((b) => b.addEventListener("click", async () => {
+      const box = b.closest("[data-offer]"), msg = box.querySelector(".alert-msg");
+      b.disabled = true;
+      try {
+        const r = await fetch(API + "/api/v1/bajadas/" + encodeURIComponent(box.dataset.offer) + "/report", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: box.querySelector("select").value }) });
+        const d = await r.json().catch(() => ({}));
+        msg.textContent = r.ok ? d.message : "No pude enviarlo. Inténtalo en un momento.";
+      } catch (_) { msg.textContent = "No pude enviarlo. Inténtalo en un momento."; b.disabled = false; }
+    }));
+  }
+
+  async function load() {
+    let d;
+    try { d = await get("/api/v1/bajadas", { onWait: (s) => (out.innerHTML = `<p class="sub">${esc(LIA.waitText(s))}</p>`) }); }
+    catch (e) { out.innerHTML = LIA.errorState(e.message, "retry"); document.getElementById("retry").onclick = load; return; }
+    if (!d.items.length) {
+      out.innerHTML = LIA.emptyState("Esta semana no vi bajadas de precio", "Leo las tiendas cada mañana y esta lista se arma sola. Si algo baja, aparece aquí.",
+        `<a class="btn" href="${esc(LIA.link("radar/"))}">Ver todos los precios en el radar</a>`);
+      return;
+    }
+    out.innerHTML = `<div class="grid">${d.items.map((p) => card(p, d.report_reasons)).join("")}</div>`;
+    bind();
+  }
+  load();
+}
+</script>
+</body>
+</html>

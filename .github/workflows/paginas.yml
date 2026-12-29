@@ -36,3 +36,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Páginas para Google: precios del $(TZ=America/Lima date +%d/%m\ %H:%M)"
           git push
+      - name: Latido de la lectura diaria (en rojo si LIA lleva más de 40 h sin leer las tiendas)
+        run: |
+          python - <<'PY'
+          import json, sys, urllib.request
+          req = urllib.request.Request("https://lia-api-zl2k.onrender.com/api/v1/estado", headers={"User-Agent": "lia-paginas"})
+          d = json.load(urllib.request.urlopen(req, timeout=120))
+          print("última lectura buena:", d["last_sync"])
+          for s in d["sources"]:
+              print(f'- {s["store"]}: {s["label"]}')
+          sys.exit(0 if d["sync_ok"] else 1)
+          PY
