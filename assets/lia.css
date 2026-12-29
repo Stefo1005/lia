@@ -175,3 +175,7 @@ table.cmp{border-collapse:separate;border-spacing:0;width:100%;min-width:560px;f
 .alert-msg{font-size:14px;margin:0}
 .alert-msg.ok{color:var(--ok)}
 .alert-msg.bad{color:var(--bad)}
+.soon-btn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:var(--acc-ink);font:inherit;font-weight:700;cursor:pointer}
+.soon-btn:disabled{cursor:default;opacity:.85}
+.soon-tag{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:var(--line);color:var(--soft)}
+.alert-soon .alert-msg{color:var(--soft)}

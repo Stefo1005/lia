@@ -1,5 +1,6 @@
-// Alertas de precio por correo. Solo aparecen si la API dice que están activas (/api/v1/alerts/status):
-// mientras falte lo legal (política, titular, inscripción ANPD, dominio para enviar), no se muestra nada.
+// Alertas de precio por correo. El formulario solo aparece si la API dice que están activas (/api/v1/alerts/status).
+// Mientras estén apagadas se muestra "Avísame si baja · Próximamente": el clic se cuenta de forma anónima
+// (solo el producto; sin correo, sin IP, sin cookie) para saber si vale la pena encenderlas.
 // Uso: <div data-alert-product="<id del producto>"></div> y LIAAlerts.mount().
 (() => {
   const { esc, get, API, link } = LIA;
@@ -25,6 +26,22 @@
       <button class="btn primary" type="submit">Solicitar alerta</button>
       <p class="alert-msg" id="${id}-msg" role="status" aria-live="polite"></p>
     </form></details>`;
+
+  const soon = () => `<div class="alert-box alert-soon">
+    <button class="soon-btn" type="button">🔔 Avísame si baja <span class="soon-tag">Próximamente</span></button>
+    <p class="alert-msg" role="status" aria-live="polite"></p></div>`;
+
+  function bindSoon(el) {
+    const btn = el.querySelector("button"), msg = el.querySelector(".alert-msg"), key = "lia_interes_" + el.dataset.alertProduct;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      let counted = false;
+      try { counted = localStorage.getItem(key) === "1"; localStorage.setItem(key, "1"); } catch (_) {}
+      if (!counted) post("/api/v1/alerts/interest", { product_id: el.dataset.alertProduct,
+        source: location.pathname.includes("/p/") ? "seo" : "ficha" }).catch(() => {});      // un clic por equipo y navegador
+      msg.textContent = "¡Gracias! Estoy preparando los avisos de precio por correo y tu clic me dice que te sirven. Mientras tanto, guarda el modelo y te muestro si cambia de precio.";
+    });
+  }
 
   function bind(el) {
     const f = el.querySelector("form"), msg = f.querySelector(".alert-msg"), btn = f.querySelector("button");
@@ -52,8 +69,11 @@
     const slots = [...root.querySelectorAll("[data-alert-product]:not([data-ready])")];
     if (!slots.length) return;
     const s = await getStatus();
-    if (s.enabled !== true || !s.notice) return;     // apagadas, sin aviso legal o la API no respondió: nada
-    slots.forEach((el, i) => { el.dataset.ready = "1"; el.innerHTML = form(s, "alerta" + i); bind(el); });
+    const on = s.enabled === true && !!s.notice;     // apagadas o sin aviso legal: solo el "Próximamente"
+    slots.forEach((el, i) => {
+      el.dataset.ready = "1";
+      if (on) { el.innerHTML = form(s, "alerta" + i); bind(el); } else { el.innerHTML = soon(); bindSoon(el); }
+    });
   }
 
   window.LIAAlerts = { mount, post, getStatus };
