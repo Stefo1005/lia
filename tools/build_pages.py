@@ -208,7 +208,7 @@ def card(p: dict, href: str, base: str) -> str:
 
 
 # ---------------------------------------------------------------- ficha de cada modelo
-def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]]) -> str:
+def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]], stores: int) -> str:
     base = "../../"
     b, offers = d["best"], [o for o in d["offers"] if o["price_value"] is not None]
     buyable = [o for o in offers if o["stock_code"] != "out_of_stock" and o["currency"] == "PEN"]
@@ -265,15 +265,19 @@ def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]])
                              "highPrice": f"{max(prices):.2f}", "offerCount": len(prices)}}
     body = f"""{nav}
 <div class="pp">
-  {photo(d, "pp-pic")}
+  <div>
+    {photo(d, "pp-pic")}
+    {'<p class="sub pp-note">Foto publicada por la tienda. A veces usan la misma para varias versiones del modelo: guíate por las especificaciones.</p>' if https((d.get("image") or {}).get("url")) else ""}
+  </div>
   <div>
     <span class="kind">{e(d["kind"])}{" · " + e(d["brand"]) if d.get("brand") else ""}</span>
     <h1>{e(d["title"])}</h1>
     {f'<p class="lead">{e(d["specs"])}</p>' if d.get("specs") else ""}
     <div class="buybox">
-      <div class="sub">El mejor precio que vi</div>
+      <div class="sub">{"El menor precio entre " + str(n) + " tiendas" if n > 1 else "Precio publicado por " + e(b["merchant"])}</div>
       <div class="price">{e(b["price"])}</div>
       <div class="sub">en <b>{e(b["merchant"])}</b> · {e(b["stock"])} · leído el {e(day(b["seen_at"]))}, {e(hour(b["seen_at"]))}</div>
+      <div class="sub">Leo {stores} tiendas peruanas; este modelo está con stock en {n if n > 1 else "una"}.</div>
       {f'<div class="sub note">{e(b["source_note"])}: confírmalo antes de pagar.</div>' if b.get("source_note") else ""}
       <a class="btn primary" href="{e(go(b["url"]))}" target="_blank" rel="nofollow noopener">Ir a {e(b["merchant"])} →</a>
     </div>
@@ -354,7 +358,7 @@ def category_page(key: str, items: list[dict], hrefs: dict, stores: int, read: s
     body = f"""{nav}
 <header class="phead">
   <h1>{e(cat["name"])} en tiendas peruanas</h1>
-  <p class="lead">Precios que leí el {e(day(read))} en {stores} tiendas de Perú: {len(items)} modelos desde {e(soles(low))}, ordenados por presupuesto. Cada precio dice en qué tienda y a qué hora lo vi.</p>
+  <p class="lead">Precios que leí el {e(day(read))} en {stores} tiendas de Perú: {len(items)} modelos desde {e(soles(low))}, ordenados por presupuesto. Cada modelo dice en cuántas tiendas lo encontré con stock y a qué hora leí el precio.</p>
   <p class="sub">También: {others}</p>
 </header>
 {"".join(secs)}
@@ -403,7 +407,7 @@ def main() -> None:
         for v in d.get("variants") or []:
             if v["id"] in paths:
                 v["href"] = "../../" + paths[v["id"]]
-        html_ = product_page(d, paths[pid], CATS[key], [(x, "../../" + paths[x["id"]]) for x in near])
+        html_ = product_page(d, paths[pid], CATS[key], [(x, "../../" + paths[x["id"]]) for x in near], stores)
         out = ROOT / paths[pid] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html_, encoding="utf-8", newline="\n")
