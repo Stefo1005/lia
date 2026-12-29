@@ -35,7 +35,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
 </main>
 
 <script src="../assets/lia.js?v=20261227b"></script>
-<script src="../assets/alertas.js?v=20261229b" defer></script>
+<script src="../assets/alertas.js?v=20261229c" defer></script>
 <script>
 {
   const { esc, get, go, seen, badge } = LIA;
@@ -91,11 +91,14 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
 
   // la oferta principal es la que tiene stock y lectura más reciente; "el menor precio" solo si de verdad lo es
   function priceLabel(p) {
-    const ok = p.offers.filter((o) => o.price_value != null && o.currency === "PEN" && o.stock_code !== "out_of_stock");
+    // elegibles para "el menor precio": en soles, con stock confirmado y lectura reciente (freshness viene del backend)
+    const ok = p.offers.filter((o) => o.price_value != null && o.currency === "PEN" && o.stock_code === "in_stock" && o.freshness === "fresh");
+    const best = p.best;
+    if (best.stock_code === "out_of_stock") return "Sin stock en las tiendas que leo · último precio publicado";
+    if (!ok.some((o) => o.offer_id === best.offer_id)) return "Precio publicado por " + esc(best.merchant) + " · stock o precio por confirmar";
     const stores = new Set(ok.map((o) => o.merchant)).size;
-    if (!ok.length) return "Sin stock en las tiendas que leo · último precio publicado";
-    if (stores <= 1) return "Precio publicado por " + esc(p.best.merchant);
-    return p.best.price_value === Math.min(...ok.map((o) => o.price_value)) ? `El menor precio entre ${stores} tiendas` : "Precio con stock y lectura más reciente";
+    if (stores <= 1) return "Precio publicado por " + esc(best.merchant);
+    return best.price_value === Math.min(...ok.map((o) => o.price_value)) ? `El menor precio entre ${stores} tiendas con stock` : "Precio con stock y lectura más reciente";
   }
   function render(p) {
     LIA.remember(p);
@@ -114,7 +117,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
           <div class="badges">${LIA.peru(b.peru)}${LIA.coverage(p.coverage)}${LIA.spread(p.spread)}</div>
           <div class="acts">${LIA.actions(p, "ficha").replace(/<a class="btn small"[^>]*>Ver ficha<\/a>/, "")}</div>
         </div>
-        <aside class="buybox" aria-label="Mejor precio observado">
+        <aside class="buybox" aria-label="Precio observado">
           <div class="sub" style="margin-top:0">${priceLabel(p)}</div>
           <div class="price">${esc(b.price)}</div>
           <div class="sub">en <b>${esc(b.merchant)}</b> · ${esc(b.stock)} · visto el ${esc(seen(b.seen_at))}</div>

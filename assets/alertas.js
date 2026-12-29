@@ -14,16 +14,16 @@
     return d;
   }
 
-  const form = (s) => `<details class="alert-box"><summary>🔔 Avísame si baja</summary>
+  const form = (s, id) => `<details class="alert-box"><summary>🔔 Avísame si baja</summary>
     <form class="alert-form" novalidate>
       <p class="sub">Dime cuánto quieres pagar y te aviso por correo si lo veo a ese precio o menos. Leo las tiendas una vez al día. No necesitas cuenta.</p>
-      <label>Tu correo<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-      <label>Avísame si llega a (opcional; si lo dejas vacío, te aviso con cualquier bajada)<input type="number" name="target" min="1" max="100000" step="1" inputmode="numeric" placeholder="S/"></label>
-      <label class="ck"><input type="checkbox" name="accept"><span>${esc(s.texts.alerts)}</span></label>
-      <label class="ck"><input type="checkbox" name="promos"><span>Opcional: ${esc(s.texts.promos)}</span></label>
-      <p class="sub alert-notice">${esc(s.notice)} <a href="${esc(s.policy_url)}" target="_blank" rel="noopener">Política de privacidad</a>. Tu correo no pasa por la IA.</p>
+      <label>Tu correo<input type="email" name="email" required maxlength="254" autocomplete="email" aria-describedby="${id}-msg"></label>
+      <label>Avísame si llega a (opcional; si lo dejas vacío, te aviso con cualquier bajada)<input type="number" name="target" min="1" max="100000" step="1" inputmode="numeric" placeholder="S/" aria-describedby="${id}-msg"></label>
+      <label class="ck"><input type="checkbox" name="accept" aria-describedby="${id}-msg"><span>${esc(s.texts.alerts)}</span></label>
+      <p class="sub alert-notice">${esc(s.notice)} <a href="${esc(s.policy_url)}" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+      <p class="sub">Tu correo no se envía a la IA. Se usa para gestionar esta alerta y enviarte los mensajes que pidas. Las promociones son aparte y opcionales: te las ofrezco después de confirmar.</p>
       <button class="btn primary" type="submit">Solicitar alerta</button>
-      <p class="alert-msg" role="status" aria-live="polite"></p>
+      <p class="alert-msg" id="${id}-msg" role="status" aria-live="polite"></p>
     </form></details>`;
 
   function bind(el) {
@@ -38,7 +38,7 @@
       btn.disabled = true; msg.textContent = "Enviando…";
       try {
         const out = await post("/api/v1/alerts", { email: f.email.value.trim(), product_id: el.dataset.alertProduct,
-          target_price: target, accept_alerts: true, promos: f.promos.checked,
+          target_price: target, accept_alerts: true,
           source: location.pathname.includes("/p/") ? "seo" : "ficha" });
         msg.textContent = out.message; msg.classList.add("ok"); f.reset();
       } catch (err) {
@@ -53,7 +53,7 @@
     if (!slots.length) return;
     const s = await getStatus();
     if (s.enabled !== true || !s.notice) return;     // apagadas, sin aviso legal o la API no respondió: nada
-    for (const el of slots) { el.dataset.ready = "1"; el.innerHTML = form(s); bind(el); }
+    slots.forEach((el, i) => { el.dataset.ready = "1"; el.innerHTML = form(s, "alerta" + i); bind(el); });
   }
 
   window.LIAAlerts = { mount, post, getStatus };

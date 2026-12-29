@@ -26,37 +26,56 @@
   <div id="out"><p class="sub">Cargando…</p></div>
 </main>
 <script src="../../assets/lia.js?v=20261229"></script>
-<script src="../../assets/alertas.js?v=20261229b"></script>
+<script src="../../assets/alertas.js?v=20261229c"></script>
 <script>
 {
   // El enlace del correo solo muestra la alerta; se activa con el botón (los antivirus de correo abren enlaces solos).
   const { esc, get, link } = LIA;
   LIA.nav("");
-  const t = new URLSearchParams(location.search).get("t") || "";
+  // el token llega después de "#": el navegador no lo manda a ningún servidor (?t= queda por compatibilidad)
+  const t = new URLSearchParams(location.hash.slice(1)).get("t") || new URLSearchParams(location.search).get("t") || "";
   history.replaceState(null, "", location.pathname);          // el token no queda en el historial ni en la barra
   const out = document.getElementById("out");
   const expired = () => { out.innerHTML = LIA.emptyState("El enlace venció o no es válido", "Los enlaces para confirmar duran 24 horas. Pide la alerta de nuevo desde la ficha del equipo.", `<a class="btn" href="${esc(link("radar/"))}">Ir al radar</a>`); };
+  // Promociones: una acción aparte, con su casilla desmarcada y su propio botón. Nunca junto con la alerta.
+  async function promoOffer(manageToken) {
+    const s = await LIAAlerts.getStatus();
+    return `<div class="box" id="promoBox"><h2>¿También quieres promociones? (opcional)</h2>
+      <label class="ck"><input type="checkbox" id="promoCk"><span>${esc(s.texts.promos)}</span></label>
+      <div class="acts"><button class="btn small" id="promoOk" type="button" disabled>Aceptar promociones</button></div>
+      <p class="alert-msg" id="promoMsg" role="status"></p></div>`;
+  }
+  function bindPromo(manageToken, onDone) {
+    const ck = document.getElementById("promoCk"), ok = document.getElementById("promoOk");
+    if (!ck) return;
+    ck.addEventListener("change", () => (ok.disabled = !ck.checked));
+    ok.addEventListener("click", async () => {
+      ok.disabled = true;
+      try { await LIAAlerts.post("/api/v1/alerts/manage", { t: manageToken, action: "promos_on" }); onDone(); }
+      catch (e) { document.getElementById("promoMsg").textContent = e.message; ok.disabled = false; }
+    });
+  }
   async function load() {
     let a;
-    try { a = await get("/api/v1/alerts/confirm?t=" + encodeURIComponent(t), { onWait: (s) => (out.innerHTML = `<p class="sub">${esc(LIA.waitText(s))}</p>`) }); }
+    try { a = await LIAAlerts.post("/api/v1/alerts/preview", { t }); }      // el token va en el cuerpo, no en la URL
     catch (e) { expired(); return; }
     if (a.status === "active") { out.innerHTML = `<div class="box"><h2>Esta alerta ya estaba activa ✅</h2><p>${esc(a.title)}</p></div>`; return; }
     if (a.status !== "pending") { expired(); return; }
     out.innerHTML = `<div class="box">
       <h2>${esc(a.title)}</h2>
       <p>Te aviso a <b>${esc(a.email)}</b> ${esc(a.condition)}. Cuando la pediste estaba a ${esc(a.price_at_request)}.</p>
-      ${a.promos ? `<label class="ck"><input type="checkbox" id="promos"><span>${esc(a.promos_text)}</span></label>
-        <p class="sub">En el formulario marcaste también las promociones. Solo se activan si marcas esta casilla: confirmar la alerta no las acepta.</p>` : ""}
       <p class="sub">Leo las tiendas una vez al día. Te escribo una sola vez, cuando se cumpla, y la alerta se cierra.</p>
       <div class="acts"><button class="btn primary" id="ok" type="button">Confirmar alerta</button></div>
       <p class="alert-msg" id="msg" role="status"></p></div>`;
     document.getElementById("ok").addEventListener("click", async (ev) => {
       ev.target.disabled = true;
       try {
-        const r = await LIAAlerts.post("/api/v1/alerts/confirm", { t, promos: !!document.getElementById("promos")?.checked });
+        const r = await LIAAlerts.post("/api/v1/alerts/confirm", { t });
         out.innerHTML = `<div class="box"><h2>Listo, alerta activa ✅</h2><p>Te escribo cuando lo vea al precio que pediste.</p>
-          <p class="sub">Guarda este enlace para ver o cancelar tus alertas y borrar tus datos; también va en cada correo.</p>
-          <div class="acts"><a class="btn" href="../gestionar/?t=${encodeURIComponent(r.manage_token)}">Gestionar mis alertas</a></div></div>`;
+          <p class="sub">Con este enlace ves o cancelas tus alertas y borras tus datos; también va en cada correo.</p>
+          <div class="acts"><a class="btn" href="../gestionar/#t=${encodeURIComponent(r.manage_token)}">Gestionar mis alertas</a></div></div>
+          ${await promoOffer(r.manage_token)}`;
+        bindPromo(r.manage_token, () => (document.getElementById("promoBox").innerHTML = "<h2>Promociones activadas</h2><p>Puedes retirarlas cuando quieras desde «Gestionar mis alertas», sin perder tus alertas.</p>"));
       } catch (e) { document.getElementById("msg").textContent = e.message; ev.target.disabled = false; }
     });
   }

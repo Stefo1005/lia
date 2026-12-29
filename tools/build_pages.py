@@ -34,7 +34,7 @@ from pathlib import Path
 API = os.environ.get("LIA_API", "https://lia-api-zl2k.onrender.com").rstrip("/")
 SITE = "https://stefo1005.github.io/lia/"
 ROOT = Path(__file__).resolve().parent.parent
-V = "20261229b"                      # versión de los estilos y scripts compartidos
+V = "20261229c"                      # versión de los estilos y scripts compartidos
 PACE = float(os.environ.get("LIA_PACE", "2.2"))   # la API acepta 30 consultas por minuto por visitante
 LIMA = timezone(timedelta(hours=-5))
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
@@ -212,13 +212,18 @@ def card(p: dict, href: str, base: str) -> str:
 def product_page(d: dict, path: str, cat: dict, similar: list[tuple[dict, str]], stores: int) -> str:
     base = "../../"
     b, offers = d["best"], [o for o in d["offers"] if o["price_value"] is not None]
-    buyable = [o for o in offers if o["stock_code"] != "out_of_stock" and o["currency"] == "PEN"]
-    prices = [o["price_value"] for o in buyable]
-    n = len({o["merchant"] for o in buyable})
+    # "el menor precio" solo entre ofertas en soles con stock confirmado y lectura reciente (igual que la ficha en vivo)
+    ok = [o for o in offers if o["currency"] == "PEN" and o["stock_code"] == "in_stock" and o.get("freshness") == "fresh"]
+    n = len({o["merchant"] for o in ok})
     # la oferta principal del radar es la que tiene stock y lectura más reciente; no siempre la más barata
-    label = ("Precio publicado por " + e(b["merchant"]) if n == 1
-             else f"El menor precio entre {n} tiendas" if b["price_value"] == min(prices)
-             else "Precio con stock y lectura más reciente")
+    if not any(o["offer_id"] == b.get("offer_id") for o in ok):
+        label = "Precio publicado por " + e(b["merchant"]) + " · stock o precio por confirmar"
+    elif n == 1:
+        label = "Precio publicado por " + e(b["merchant"])
+    elif b["price_value"] == min(o["price_value"] for o in ok):
+        label = f"El menor precio entre {n} tiendas con stock"
+    else:
+        label = "Precio con stock y lectura más reciente"
     nav, bc = crumbs([("Inicio", ""), (cat["name"], cat["path"]), (d["title"], None)], base)
     rows = "".join(
         f'<tr><td><b>{e(o["merchant"])}</b></td><td class="num">{e(o["price"])}</td><td>{e(o["stock"])}</td>'
