@@ -6,9 +6,7 @@
 <title>Confirma tu alerta · LIA</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- páginas con un enlace personal: sin recursos de terceros (ni fuentes de Google) -->
 <link rel="stylesheet" href="../../assets/lia.css?v=20261229">
 <style>
 .lp main.wrap{max-width:640px;padding-top:28px;padding-bottom:60px}
@@ -18,6 +16,8 @@
 .alist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
 .alist li{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 .danger{border-color:var(--bad);color:var(--bad)}
+.ck{display:flex;gap:8px;align-items:flex-start;margin:10px 0 4px}
+.ck input{margin-top:4px;width:18px;height:18px;flex:none}
 </style>
 </head>
 <body class="lp" data-base="../../">
@@ -26,7 +26,7 @@
   <div id="out"><p class="sub">Cargando…</p></div>
 </main>
 <script src="../../assets/lia.js?v=20261229"></script>
-<script src="../../assets/alertas.js?v=20261229"></script>
+<script src="../../assets/alertas.js?v=20261229b"></script>
 <script>
 {
   // El enlace del correo solo muestra la alerta; se activa con el botón (los antivirus de correo abren enlaces solos).
@@ -45,14 +45,15 @@
     out.innerHTML = `<div class="box">
       <h2>${esc(a.title)}</h2>
       <p>Te aviso a <b>${esc(a.email)}</b> ${esc(a.condition)}. Cuando la pediste estaba a ${esc(a.price_at_request)}.</p>
-      ${a.promos ? "<p>También pediste recibir el resumen semanal y promociones de LIA. Puedes retirarlo cuando quieras.</p>" : ""}
+      ${a.promos ? `<label class="ck"><input type="checkbox" id="promos"><span>${esc(a.promos_text)}</span></label>
+        <p class="sub">En el formulario marcaste también las promociones. Solo se activan si marcas esta casilla: confirmar la alerta no las acepta.</p>` : ""}
       <p class="sub">Leo las tiendas una vez al día. Te escribo una sola vez, cuando se cumpla, y la alerta se cierra.</p>
       <div class="acts"><button class="btn primary" id="ok" type="button">Confirmar alerta</button></div>
       <p class="alert-msg" id="msg" role="status"></p></div>`;
     document.getElementById("ok").addEventListener("click", async (ev) => {
       ev.target.disabled = true;
       try {
-        const r = await LIAAlerts.post("/api/v1/alerts/confirm", { t });
+        const r = await LIAAlerts.post("/api/v1/alerts/confirm", { t, promos: !!document.getElementById("promos")?.checked });
         out.innerHTML = `<div class="box"><h2>Listo, alerta activa ✅</h2><p>Te escribo cuando lo vea al precio que pediste.</p>
           <p class="sub">Guarda este enlace para ver o cancelar tus alertas y borrar tus datos; también va en cada correo.</p>
           <div class="acts"><a class="btn" href="../gestionar/?t=${encodeURIComponent(r.manage_token)}">Gestionar mis alertas</a></div></div>`;

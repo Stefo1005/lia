@@ -18,11 +18,11 @@
     <form class="alert-form" novalidate>
       <p class="sub">Dime cuánto quieres pagar y te aviso por correo si lo veo a ese precio o menos. Leo las tiendas una vez al día. No necesitas cuenta.</p>
       <label>Tu correo<input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-      <label>Avísame si llega a (opcional; si lo dejas vacío, te aviso con cualquier bajada)<input type="number" name="target" min="1" step="1" inputmode="numeric" placeholder="S/"></label>
+      <label>Avísame si llega a (opcional; si lo dejas vacío, te aviso con cualquier bajada)<input type="number" name="target" min="1" max="100000" step="1" inputmode="numeric" placeholder="S/"></label>
       <label class="ck"><input type="checkbox" name="accept"><span>${esc(s.texts.alerts)}</span></label>
       <label class="ck"><input type="checkbox" name="promos"><span>Opcional: ${esc(s.texts.promos)}</span></label>
-      <p class="sub">Tu correo no pasa por la IA ni se usa para nada más. <a href="${esc(link("privacidad/"))}">Privacidad</a></p>
-      <button class="btn primary" type="submit">Crear alerta</button>
+      <p class="sub alert-notice">${esc(s.notice)} <a href="${esc(s.policy_url)}" target="_blank" rel="noopener">Política de privacidad</a>. Tu correo no pasa por la IA.</p>
+      <button class="btn primary" type="submit">Solicitar alerta</button>
       <p class="alert-msg" role="status" aria-live="polite"></p>
     </form></details>`;
 
@@ -31,11 +31,15 @@
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       msg.className = "alert-msg";
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(f.email.value.trim())) { msg.textContent = "Ese correo no parece válido. Revísalo, por favor."; msg.classList.add("bad"); f.email.focus(); return; }
+      const target = f.target.value ? Number(f.target.value) : null;
+      if (target !== null && !(target > 0 && target <= 100000)) { msg.textContent = "El precio objetivo debe ser un monto en soles mayor que cero."; msg.classList.add("bad"); f.target.focus(); return; }
       if (!f.accept.checked) { msg.textContent = "Marca la casilla de la alerta para poder avisarte."; msg.classList.add("bad"); return; }
       btn.disabled = true; msg.textContent = "Enviando…";
       try {
         const out = await post("/api/v1/alerts", { email: f.email.value.trim(), product_id: el.dataset.alertProduct,
-          target_price: f.target.value ? Number(f.target.value) : null, accept_alerts: true, promos: f.promos.checked });
+          target_price: target, accept_alerts: true, promos: f.promos.checked,
+          source: location.pathname.includes("/p/") ? "seo" : "ficha" });
         msg.textContent = out.message; msg.classList.add("ok"); f.reset();
       } catch (err) {
         msg.textContent = err.message; msg.classList.add("bad");
@@ -48,7 +52,7 @@
     const slots = [...root.querySelectorAll("[data-alert-product]:not([data-ready])")];
     if (!slots.length) return;
     const s = await getStatus();
-    if (!s.enabled) return;
+    if (s.enabled !== true || !s.notice) return;     // apagadas, sin aviso legal o la API no respondió: nada
     for (const el of slots) { el.dataset.ready = "1"; el.innerHTML = form(s); bind(el); }
   }
 

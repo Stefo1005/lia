@@ -35,7 +35,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
 </main>
 
 <script src="../assets/lia.js?v=20261227b"></script>
-<script src="../assets/alertas.js?v=20261229" defer></script>
+<script src="../assets/alertas.js?v=20261229b" defer></script>
 <script>
 {
   const { esc, get, go, seen, badge } = LIA;
@@ -93,6 +93,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
   function priceLabel(p) {
     const ok = p.offers.filter((o) => o.price_value != null && o.currency === "PEN" && o.stock_code !== "out_of_stock");
     const stores = new Set(ok.map((o) => o.merchant)).size;
+    if (!ok.length) return "Sin stock en las tiendas que leo · último precio publicado";
     if (stores <= 1) return "Precio publicado por " + esc(p.best.merchant);
     return p.best.price_value === Math.min(...ok.map((o) => o.price_value)) ? `El menor precio entre ${stores} tiendas` : "Precio con stock y lectura más reciente";
   }
@@ -106,6 +107,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--acc-ink);min-height:3
       <div class="hero-p">
         <div>
           ${LIA.photo(p)}
+          ${LIA.imageUrl(p) ? '<p class="sub" style="font-size:12.5px;margin:6px 0 10px">Foto publicada por la tienda. A veces usan la misma para varias versiones del modelo: guíate por las especificaciones.</p>' : ""}
           <span class="kind" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)">${esc(p.kind)}${p.brand ? " · " + esc(p.brand) : ""}</span>
           <h1 style="font-size:clamp(28px,4.4vw,44px);margin-top:4px">${esc(p.title)}</h1>
           ${p.specs ? `<p class="lead">${esc(p.specs)}</p>` : ""}

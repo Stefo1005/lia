@@ -34,7 +34,7 @@ from pathlib import Path
 API = os.environ.get("LIA_API", "https://lia-api-zl2k.onrender.com").rstrip("/")
 SITE = "https://stefo1005.github.io/lia/"
 ROOT = Path(__file__).resolve().parent.parent
-V = "20261229"                      # versión de los estilos y scripts compartidos
+V = "20261229b"                      # versión de los estilos y scripts compartidos
 PACE = float(os.environ.get("LIA_PACE", "2.2"))   # la API acepta 30 consultas por minuto por visitante
 LIMA = timezone(timedelta(hours=-5))
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
