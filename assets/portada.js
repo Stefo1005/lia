@@ -115,6 +115,21 @@
       get("/api/v1/radar?change=anunciada&limit=6", { onWait }),
       get("/api/v1/health", { onWait }).catch(() => ({})),
     ]);
+    return shape(all, ann, health);
+  }
+
+  // Copia de la vitrina que se publica con la web cada pocas horas (tools/build_pages.py): se ve al instante
+  // aunque el servidor esté dormido; luego load() la reemplaza con lo último. Si no está, no pasa nada.
+  async function snapshot() {
+    try {
+      const r = await fetch(LIA.base + "data/vitrina.json", { cache: "no-cache" });
+      if (!r.ok) return null;
+      const s = await r.json();
+      return shape(s.all, s.ann, s.health || {});
+    } catch (_) { return null; }
+  }
+
+  function shape(all, ann, health) {
     const items = all.items;
     const groups = {
       bajo: items.filter((p) => p.change && p.change.direction === "bajo"),
@@ -135,5 +150,5 @@
       when, Whence: when.charAt(0).toUpperCase() + when.slice(1), hour, coverage: all.coverage };
   }
 
-  window.Portada = { ICON, art, reason, card, tiles, askLinks, searchTo, why, load, ASK };
+  window.Portada = { ICON, art, reason, card, tiles, askLinks, searchTo, why, load, snapshot, ASK };
 })();

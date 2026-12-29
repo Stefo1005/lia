@@ -275,6 +275,7 @@ body.chat-open .dock{opacity:0;visibility:hidden}
 <footer>
   <div class="wrap">
     <span>LIA · vendedora con IA · Lima, Perú</span>
+    <span>Precios de hoy: <a href="laptops/">Laptops</a> · <a href="celulares/">Celulares</a> · <a href="laptops-gamer/">Laptops gamer</a> · <a href="radar/">Radar de precios</a></span>
     <span>Precios, stock y fotos según lo que publica cada tienda, con la hora en que se leyó. <a href="lectura/">Cómo leo las tiendas</a> · <a href="tiendas/">Para tiendas</a></span>
   </div>
 </footer>
@@ -309,7 +310,7 @@ body.chat-open .dock{opacity:0;visibility:hidden}
 </aside>
 
 <script src="assets/lia.js?v=20261227b"></script>
-<script src="assets/portada.js?v=20261227b"></script>
+<script src="assets/portada.js?v=20261228"></script>
 <script>
 {
   const $ = (id) => document.getElementById(id);
@@ -670,20 +671,30 @@ body.chat-open .dock{opacity:0;visibility:hidden}
   }
   $("tabs").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b && data) { tab = b.dataset.k; paint(); } });
 
-  async function shop() {
-    try {
-      data = await Portada.load((s) => ($("wait").textContent = LIA.waitText(s)));
-      $("wait").textContent = "";
-      $("when").textContent = data.when;
-      $("lead").textContent = `Soy LIA, tu vendedora de laptops y celulares. ${data.Whence} revisé ${data.total} equipos de ${data.stores || "varias"} tiendas${data.hour ? " (lectura de las " + data.hour + ")" : ""}: te muestro el precio de cada una, sin descuentos inventados.`;
-      document.querySelectorAll("[data-n]").forEach((el) => { const n = data.groups[el.dataset.n].length; el.textContent = n ? " " + n : ""; });
-      $("tiles").innerHTML = Portada.tiles(data.facets);
-      paint();
-    } catch (e) {
-      $("ops").innerHTML = LIA.errorState(null, "retry");
-      $("retry").addEventListener("click", shop);
-    }
+  function show(d) {
+    data = d;
+    $("when").textContent = data.when;
+    $("lead").textContent = `Soy LIA, tu vendedora de laptops y celulares. ${data.Whence} revisé ${data.total} equipos de ${data.stores || "varias"} tiendas${data.hour ? " (lectura de las " + data.hour + ")" : ""}: te muestro el precio de cada una, sin descuentos inventados.`;
+    document.querySelectorAll("[data-n]").forEach((el) => { const n = data.groups[el.dataset.n].length; el.textContent = n ? " " + n : ""; });
+    $("tiles").innerHTML = Portada.tiles(data.facets);
+    paint();
     $("ops").setAttribute("aria-busy", "false");
+  }
+  async function shop() {
+    // primero la copia publicada con la web (al instante), luego lo último del servidor
+    if (!data) { const snap = await Portada.snapshot(); if (snap && !data) show(snap); }
+    try {
+      const live = await Portada.load((s) => { if (!data) $("wait").textContent = LIA.waitText(s); });
+      $("wait").textContent = "";
+      show(live);
+    } catch (e) {
+      $("wait").textContent = "";
+      if (!data) {
+        $("ops").innerHTML = LIA.errorState(null, "retry");
+        $("retry").addEventListener("click", shop);
+        $("ops").setAttribute("aria-busy", "false");
+      }
+    }
     placeDock();
   }
   shop();

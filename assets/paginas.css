@@ -1,0 +1,58 @@
+/* Páginas para Google (las genera tools/build_pages.py): fichas de modelo y categorías */
+.lp main.wrap{padding-top:18px;padding-bottom:40px}
+.crumbs{font-size:13.5px;color:var(--soft);margin-bottom:14px}
+.crumbs a{color:var(--soft)}
+.crumbs [aria-current]{color:var(--ink)}
+.phead{margin-bottom:8px}
+.phead .sub{margin-top:10px}
+.phead .sub a{font-weight:600;color:var(--acc-ink)}
+.psec{margin-top:clamp(28px,5vw,48px)}
+.psec>h2{margin-bottom:12px}
+.psec>p{margin-top:10px;max-width:70ch}
+.count-n{font:600 14px "Instrument Sans",sans-serif;color:var(--soft);margin-left:6px;vertical-align:middle}
+.ops{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+
+/* ficha */
+.pp{display:grid;gap:clamp(16px,3vw,32px);grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}
+@media(max-width:760px){.pp{grid-template-columns:1fr}}
+.pp-pic{position:relative;display:flex;align-items:center;justify-content:center;height:clamp(220px,34vw,360px);border-radius:24px;border:1px solid var(--line);background:var(--chip);overflow:hidden;color:var(--ink)}
+.pp-pic svg{width:70%;max-width:280px}
+.pp-pic.has-img{background:#fff}
+.pp-pic.has-img>svg,.pp-pic.broken .op-img,.pp-pic.broken .op-credit{display:none}
+.pp-pic.broken>svg{display:block}
+.pp-pic .op-img{max-width:92%;max-height:92%;object-fit:contain}
+.pp .kind{display:inline-block;font-size:13px;font-weight:700;color:var(--acc-ink);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.pp h1{font-size:clamp(28px,4vw,42px)}
+.buybox{display:flex;flex-direction:column;gap:4px;margin-top:16px;padding:16px 18px;border-radius:20px;border:1.5px solid var(--line);background:var(--card)}
+.buybox .price{font-size:clamp(28px,4vw,36px)}
+.buybox .note{color:var(--warn)}
+.buybox .btn{align-self:flex-start;margin-top:10px}
+.tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.ptable{width:100%;border-collapse:collapse;font-size:14.5px}
+.ptable th,.ptable td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.ptable tr:last-child td{border-bottom:0}
+.ptable th{font-size:12.5px;color:var(--soft);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.ptable .num{font-weight:700;white-space:nowrap}
+.ptable a{font-weight:600;color:var(--acc-ink);white-space:nowrap}
+.pspecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:1px;margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--line)}
+.pspecs div{padding:11px 14px;background:var(--card)}
+.pspecs dt{font-size:12.5px;color:var(--soft);font-weight:600}
+.pspecs dd{margin:2px 0 0;font-weight:600}
+.miss{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:var(--ink);font-size:14.5px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.plist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px}
+.plinks{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.plinks a{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:600;font-size:14px}
+.plinks a:hover{border-color:var(--acc)}
+.pask{padding:clamp(18px,3vw,28px);border-radius:24px;background:var(--chip)}
+.pask .sub{margin:-4px 0 12px}
+.pguide ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:75ch}
+
+/* pie con enlaces a todas las secciones: así Google llega a cada página */
+.pfoot{margin-top:40px;padding:26px 0 calc(30px + var(--bnav));border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.pfoot nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px}
+.pfoot nav a{color:var(--ink);font-weight:600}
+.pfoot p{max-width:80ch}
+.pmore{margin-top:8px}
+.pmore summary{cursor:pointer;font-weight:700;color:var(--acc-ink);padding:6px 0}
+.pmore .plist{margin-top:8px}
